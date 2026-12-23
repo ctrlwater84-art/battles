@@ -7,36 +7,86 @@
 <title>움직이는 전투 네 편</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10191c;color:#f4f1e8;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;line-height:1.7}
+[hidden]{display:none!important}
+body{margin:0;background:#10191c;color:#f4f1e8;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;line-height:1.6}
 h1,h2{font-family:Batang,"AppleMyungjo","Noto Serif KR",serif;line-height:1.25;margin:0;text-wrap:balance}
-header{padding:56px 5vw 40px;max-width:1100px}
-h1{font-size:clamp(34px,5vw,58px)}
-header p{font-size:18px;max-width:36em;margin:16px 0 0}
-.b{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);color:inherit;text-decoration:none;background:var(--c)}
-.b img{display:block;width:100%;height:100%;min-height:400px;object-fit:cover}
-.t{padding:36px 5vw 36px 40px;display:flex;flex-direction:column;justify-content:center}
-.t svg{width:150px;height:92px;margin-bottom:16px;overflow:visible}
-.t h2{font-size:clamp(28px,3vw,40px)}
-.t .w{margin:4px 0 14px;font-size:16px}
-.t p{margin:0 0 22px;font-size:17px;max-width:30em}
-.go{align-self:flex-start;background:#f4f1e8;color:#10191c;font-weight:700;padding:11px 22px;font-size:16px}
-.b:hover .go{background:#ffd166}
-.b:focus-visible{outline:4px solid #ffd166;outline-offset:-4px}
-.us{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.en{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.42}
-footer{padding:36px 5vw 56px;font-size:15px;max-width:1100px}
-footer p{margin:0 0 8px;max-width:46em}
-@media(max-width:820px){header{padding:36px 22px 28px}.b{grid-template-columns:1fr}.b img{min-height:0;aspect-ratio:16/10}.t{padding:24px 22px 34px}footer{padding:28px 22px 44px}}
+header,main,footer,#find>div{max-width:1560px;margin:0 auto;padding-left:4vw;padding-right:4vw}
+header{padding-top:40px;padding-bottom:22px}
+h1{font-size:clamp(32px,4vw,50px)}
+header p{font-size:17px;max-width:44em;margin:10px 0 0}
+#find{background:#1b282c;position:sticky;top:0;z-index:2}
+#find>div{padding-top:14px;padding-bottom:14px;display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:12px 36px;align-items:center}
+#q{width:100%;font:inherit;font-size:17px;color:#10191c;background:#f4f1e8;border:0;border-radius:0;padding:11px 14px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#59666a}
+#fs{display:flex;flex-wrap:wrap;gap:8px 30px}
+.f{display:flex;align-items:center;gap:2px;min-width:0}
+.f>span{font-size:14px;color:#b9c4c4;margin-right:8px;white-space:nowrap}
+.f button{font:inherit;font-size:15px;color:inherit;background:none;border:0;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.f button small{font-size:13px;color:#b9c4c4;margin-left:4px}
+.f button:hover{background:#2b3c41}
+.f button[aria-pressed=true]{background:#ffd166;color:#10191c;font-weight:700}
+.f button[aria-pressed=true] small{color:#3d3410}
+.f button:disabled{opacity:.38;cursor:default;background:none}
+#q:focus-visible,.f button:focus-visible,#reset:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+main{padding-top:20px;padding-bottom:28px}
+#n{margin:0 0 14px;font-size:15px;color:#d5dbd6}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.b{display:flex;flex-direction:column;color:inherit;text-decoration:none;background:var(--c)}
+.b .i{position:relative;overflow:hidden;aspect-ratio:16/10}
+.b img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.b:hover img{transform:scale(1.05)}
+.t{padding:16px 18px 18px;display:grid;grid-template-columns:1fr 62px;gap:0 12px;flex:1;align-content:start}
+.t svg{width:62px;height:40px;overflow:visible;margin-top:3px}
+.t h2{font-size:25px}
+.t .w{grid-column:1/-1;margin:3px 0 9px;font-size:14.5px}
+.t p{grid-column:1/-1;margin:0 0 12px;font-size:15.5px}
+.t .k{grid-column:1/-1;font-size:13.5px;align-self:end}
+.b:hover h2{color:#ffd166}
+.b:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+.us{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.en{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.45}
+#no{padding:26px 0 60px;font-size:18px}
+#no p{margin:0 0 14px}
+#reset{font:inherit;font-weight:700;background:#f4f1e8;color:#10191c;border:0;padding:10px 20px;cursor:pointer}
+footer{padding-top:20px;padding-bottom:48px;font-size:14.5px}
+footer p{margin:0 0 6px;max-width:52em}
+#fs{min-width:0}
+@media(max-width:1000px){#find>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){header{padding-top:26px;padding-bottom:16px}header p{font-size:16px}#find{position:static}#fs{flex-flow:column nowrap;gap:4px}.f{overflow-x:auto;scrollbar-width:none}.f::-webkit-scrollbar{display:none}.f>span{min-width:52px}.f button{padding:9px 10px}#g{gap:16px}}
+@media(prefers-reduced-motion:reduce){.b img{transition:none}.b:hover img{transform:none}}
 </style>
 </head>
 <body>
-<header><h1>움직이는 전투 네 편</h1><p>이긴 쪽은 모두 적이 움직이도록 이끌었습니다. 그다음 한 일은 서로 달랐습니다. 전투를 골라 처음부터 끝까지 지켜보세요. 한 편에 3분 남짓 걸립니다.</p></header>
+<header><h1>움직이는 전투</h1><p>이긴 쪽은 모두 적이 움직이도록 이끌었습니다. 그다음 한 일은 서로 달랐습니다. 전투를 골라 처음부터 끝까지 지켜보세요. 한 편에 3분 남짓 걸립니다.</p></header>
+<search id="find" hidden><div><input id="q" type="search" placeholder="전투, 인물, 나라, 전술 찾기" aria-label="전투 찾기" autocomplete="off" enterkeyhint="search"><div id="fs"></div></div></search>
 <main>
-<a class="b" href="gaugamela.html" style="--c:#7a4a16"><img src="gaugamela.jpg" alt="쐐기꼴로 모인 기병이 페르시아군 줄의 틈으로 달려드는 장면"><div class="t"><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M6 18H58M104 18H144"/><path class="us" d="M81 88V34M62 54L81 30L100 54"/></svg><h2>가우가멜라</h2><div class="w">기원전 331년, 알렉산드로스와 다리우스 3세</div><p>옆으로 비껴가며 적의 줄을 늘여 <b>틈을 만들고</b>, 그 틈으로 쐐기처럼 파고듭니다.</p><span class="go">전투 보기</span></div></a>
-<a class="b" href="cannae.html" style="--c:#7c2f2a"><img src="cannae.jpg" alt="안으로 휜 카르타고군 줄 속으로 로마군이 들어서고 양옆이 닫히는 장면"><div class="t"><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M54 12V58M75 12V68M96 12V58"/><path class="us" d="M22 26V50C26 94 124 94 128 26"/></svg><h2>칸나이</h2><div class="w">기원전 216년, 한니발과 로마의 두 집정관</div><p>가운데를 내밀었다 물러나며 적을 깊이 끌어들인 뒤, 양옆과 뒤를 닫아 <b>네 쪽을 모두 막습니다</b>.</p><span class="go">전투 보기</span></div></a>
-<a class="b" href="hansando.html" style="--c:#0f4c5c"><img src="hansando.jpg" alt="조선 수군의 배들이 반원으로 벌려 일본 배들을 둘러싼 장면"><div class="t"><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M75 10V46M60 18V38M90 18V38"/><path class="us" d="M10 14C14 98 136 98 140 14"/></svg><h2>한산도</h2><div class="w">1592년, 이순신과 와키자카 야스하루</div><p>좁은 물길에서 적을 넓은 바다로 끌어낸 뒤, 학이 날개를 펴듯 벌려 <b>에워쌉니다</b>.</p><span class="go">전투 보기</span></div></a>
-<a class="b" href="austerlitz.html" style="--c:#3c4a63"><img src="austerlitz.jpg" alt="프랑스군이 프라첸 고지로 올라가 연합군 가운데를 가르는 장면"><div class="t"><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M8 34C24 22 42 20 54 24M96 24C110 26 128 44 140 66"/><path class="us" d="M75 88V14M57 32L75 10L93 32"/></svg><h2>아우스터리츠</h2><div class="w">1805년, 나폴레옹과 러시아·오스트리아 연합군</div><p>가장 좋은 고지를 일부러 비워 적을 한쪽으로 쏠리게 한 뒤, 텅 빈 <b>가운데를 가릅니다</b>.</p><span class="go">전투 보기</span></div></a>
+<p id="n" role="status">모두 4편</p>
+<div id="g">
+<a class="b" href="gaugamela.html" style="--c:#7a4a16" data-era="고대" data-region="서아시아" data-place="땅" data-q="Gaugamela Alexander Darius 알렉산더 마케도니아 페르시아 쐐기 기병 전차 코끼리 파르메니온"><div class="i"><img src="gaugamela.jpg" width="1280" height="800" alt="쐐기꼴로 모인 기병이 페르시아군 줄의 틈으로 달려드는 장면"></div><div class="t"><h2>가우가멜라</h2><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M6 18H58M104 18H144"/><path class="us" d="M81 88V34M62 54L81 30L100 54"/></svg><div class="w">기원전 331년, 알렉산드로스와 다리우스 3세</div><p>옆으로 비껴가며 적의 줄을 늘여 <b>틈을 만들고</b>, 그 틈으로 쐐기처럼 파고듭니다.</p><div class="k">고대, 이라크 북부, 땅에서</div></div></a>
+<a class="b" href="cannae.html" style="--c:#7c2f2a" data-era="고대" data-region="유럽" data-place="땅" data-q="Cannae Hannibal 카르타고 포위 포위전 섬멸전 초승달 파울루스 바로 하스드루발 포에니 전쟁"><div class="i"><img src="cannae.jpg" width="1280" height="800" alt="안으로 휜 카르타고군 줄 속으로 로마군이 들어서고 양옆이 닫히는 장면"></div><div class="t"><h2>칸나이</h2><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M54 12V58M75 12V68M96 12V58"/><path class="us" d="M22 26V50C26 94 124 94 128 26"/></svg><div class="w">기원전 216년, 한니발과 로마의 두 집정관</div><p>가운데를 내밀었다 물러나며 적을 깊이 끌어들인 뒤, 양옆과 뒤를 닫아 <b>네 쪽을 모두 막습니다</b>.</p><div class="k">고대, 이탈리아 남부, 땅에서</div></div></a>
+<a class="b" href="hansando.html" style="--c:#0f4c5c" data-era="근세" data-region="동아시아" data-place="바다" data-q="Hansando 이순신 조선 일본 임진왜란 학익진 거북선 판옥선 포위 해전 수군"><div class="i"><img src="hansando.jpg" width="1280" height="800" alt="조선 수군의 배들이 반원으로 벌려 일본 배들을 둘러싼 장면"></div><div class="t"><h2>한산도</h2><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M75 10V46M60 18V38M90 18V38"/><path class="us" d="M10 14C14 98 136 98 140 14"/></svg><div class="w">1592년, 이순신과 와키자카 야스하루</div><p>좁은 물길에서 적을 넓은 바다로 끌어낸 뒤, 학이 날개를 펴듯 벌려 <b>에워쌉니다</b>.</p><div class="k">근세, 한국 통영, 바다에서</div></div></a>
+<a class="b" href="austerlitz.html" style="--c:#3c4a63" data-era="근대" data-region="유럽" data-place="땅" data-q="Austerlitz Napoleon 프랑스 러시아 오스트리아 삼제회전 프라첸 고지 중앙 돌파"><div class="i"><img src="austerlitz.jpg" width="1280" height="800" alt="프랑스군이 프라첸 고지로 올라가 연합군 가운데를 가르는 장면"></div><div class="t"><h2>아우스터리츠</h2><svg viewBox="0 0 150 92" aria-hidden="true"><path class="en" d="M8 34C24 22 42 20 54 24M96 24C110 26 128 44 140 66"/><path class="us" d="M75 88V14M57 32L75 10L93 32"/></svg><div class="w">1805년, 나폴레옹과 러시아·오스트리아 연합군</div><p>가장 좋은 고지를 일부러 비워 적을 한쪽으로 쏠리게 한 뒤, 텅 빈 <b>가운데를 가릅니다</b>.</p><div class="k">근대, 체코 남동부, 땅에서</div></div></a>
+</div>
+<div id="no" hidden><p>찾는 전투가 아직 없습니다. 낱말을 줄이거나 고른 단추를 풀어 보세요.</p><button id="reset">모든 전투 보기</button></div>
 </main>
 <footer><p>역사 기록을 읽고 만든 재현입니다. 기록에 없는 자리와 시간은 정해서 채웠고, 화면마다 기록, 연구자 풀이, 우리 가정을 나눠 적었습니다. 출처는 각 전투의 자료 단추에 있습니다.</p><p>PC의 크롬, 엣지, 사파리에서 가장 잘 보입니다. AI로 만들었습니다.</p></footer>
+<script>
+'use strict';
+// 카드에 적힌 시대·지역·싸운 곳을 읽어 단추를 만든다. 새 전투가 늘면 단추도 따라 는다
+{const $=i=>document.getElementById(i),flat=s=>s.normalize('NFC').toLowerCase().replace(/[\s·,.]/g,''),CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[n/588|0]:' '}).join('');
+const F=[['era','시대',['고대','중세','근세','근대','현대']],['region','지역',null],['place','싸운 곳',['땅','바다']]],pick={era:'',region:'',place:''},q=$('q');
+const C=[...document.querySelectorAll('#g .b')].map(e=>({e,d:e.dataset,s:flat(e.textContent+' '+e.dataset.q),c:' '+cho((e.querySelector('h2').textContent+' '+e.querySelector('.w').textContent+' '+e.dataset.q).normalize('NFC'))}));
+const hit=(c,skip)=>q.value.normalize('NFC').split(/\s+/).map(flat).filter(Boolean).every(w=>/^[ㄱ-ㅎ]+$/.test(w)?c.c.includes(' '+w):c.s.includes(w))&&F.every(([k])=>k===skip||!pick[k]||c.d[k]===pick[k]);
+const B=[];for(const[k,name,order]of F){const vs=[...new Set(C.map(c=>c.d[k]))].sort(order?(a,b)=>order.indexOf(a)-order.indexOf(b):(a,b)=>a.localeCompare(b,'ko')),f=document.createElement('div');f.className='f';f.setAttribute('role','group');f.setAttribute('aria-label',name);f.innerHTML='<span></span>';f.firstChild.textContent=name;
+  for(const v of vs){const b=document.createElement('button'),n=document.createElement('small');b.type='button';b.append(v,n);b.onclick=()=>{pick[k]=pick[k]===v?'':v;show()};f.append(b);B.push({b,n,k,v})}$('fs').append(f)}
+function show(save=true){let n=0;for(const c of C){const y=hit(c);c.e.hidden=!y;n+=y}
+  for(const{b,n:s,k,v}of B){const m=C.filter(c=>c.d[k]===v&&hit(c,k)).length,on=pick[k]===v;s.textContent=m;b.disabled=!m&&!on;b.setAttribute('aria-pressed',on)}
+  $('n').textContent=n===C.length?`모두 ${n}편`:`${C.length}편 가운데 ${n}편`;$('no').hidden=n>0;
+  // 고른 것을 주소에 남겨, 전투를 보고 뒤로 와도 그대로 있게 한다
+  if(save){const p=new URLSearchParams();if(q.value.trim())p.set('q',q.value.trim());for(const k in pick)if(pick[k])p.set(k,pick[k]);try{history.replaceState(null,'',location.pathname+(p.size?'?'+p:''))}catch{}}}
+const read=()=>{const p=new URLSearchParams(location.search);q.value=p.get('q')??'';for(const{k,v}of B)if(p.get(k)===v)pick[k]=v;show(false)};
+q.oninput=()=>show();$('reset').onclick=()=>{q.value='';for(const k in pick)pick[k]='';show();q.focus()};$('find').hidden=false;read();addEventListener('pageshow',e=>e.persisted||read())}
+</script>
 </body>
 </html>
