@@ -47,6 +47,7 @@ dialog p,dialog li{font-size:14.5px;line-height:1.7}
 dialog a{color:var(--blue)}
 dialog .x{background:var(--ink);color:var(--paper);padding:10px 20px;margin-top:10px}
 @media(max-width:820px){#side{left:8px;right:8px;top:8px;width:auto;max-height:36%;padding:12px 14px}#side h1{font-size:19px}#score{display:none}#sig{top:39%;white-space:nowrap}#bar{left:0;right:0;bottom:0}#steps button{font-size:0;padding:14px 0}#steps button::after{content:attr(data-n);font-size:14px;display:block;text-align:center}#tools button{padding:9px 10px;font-size:13px}.two{grid-template-columns:1fr}}
+#gl,#labels,#sig,#hold,#score,#bar{-webkit-user-select:none;user-select:none}
 #tools .home{padding:10px 14px;font-size:14px;color:inherit}
 #tools .home:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 </style>
@@ -300,19 +301,20 @@ const SIG=[[84,87,'호포 한 발'],[87,91,'청룡기: 왼쪽 세 번, 오른쪽
 // ---------- 카메라 ----------
 const cam={yaw:0,pitch:.75,dist:1050,tx:0,tz:380};let free=false,topV=false;const want={yaw:0,pitch:.75,dist:1050};
 const VIEW=[[40,400,1000,.72,.12],[25,560,430,.5,.35],[40,0,680,.62,.2],[60,0,860,.8,0],[70,-215,740,1,0],[60,-200,600,.72,-.18],[60,-140,600,.85,.12],[60,130,1050,.8,.1]];
-const ptr=new Map();let pinch=0;
+const ptr=new Map();let pinch=0;const pan=(dx,dy)=>{const k=want.dist*.0014,c=Math.cos(want.yaw),s=Math.sin(want.yaw);want.tx=clamp(want.tx+(dx*c-dy*s)*k,-350,350);want.tz=clamp(want.tz+(dx*s+dy*c)*k,-500,900)};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;free=true;
-  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)want.dist=clamp(want.dist*pinch/d,70,1500);pinch=d}else{want.yaw-=dx*.006;want.pitch=clamp(want.pitch+dy*.005,.09,1.5)}};
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)want.dist=clamp(want.dist*pinch/d,70,1500);pinch=d;pan(dx/2,dy/2)}else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{want.yaw+=dx*.006;want.pitch=clamp(want.pitch+dy*.005,.09,1.5)}};
 cv.addEventListener('wheel',e=>{e.preventDefault();free=true;want.dist=clamp(want.dist*Math.exp(e.deltaY*.001),70,1500)},{passive:false});
-function aim(){const i=stage(),v=VIEW[i];let z=v[1];if(i===2)z=(sim.J[2].z+sim.lz)/2-20;if(!free){want.dist=topV?Math.max(780,v[2]):v[2];want.pitch=topV?1.5:v[3];want.yaw=topV?0:v[4]}return[v[0],z]}
+function aim(){if(free)return[want.tx,want.tz];const r=stageAim();want.tx=r[0];want.tz=r[1];return r}
+function stageAim(){const i=stage(),v=VIEW[i];let z=v[1];if(i===2)z=(sim.J[2].z+sim.lz)/2-20;if(!free){want.dist=topV?Math.max(780,v[2]):v[2];want.pitch=topV?1.5:v[3];want.yaw=topV?0:v[4]}return[v[0],z]}
 const labels=[];function label(t,f,c){const e=document.createElement('div');e.className='lb '+(c||'');e.textContent=t;$('labels').append(e);labels.push([e,f])}
 label('견내량',()=>[0,30,980],'p');label('거제도',()=>[-330,150,880],'p');label('통영',()=>[330,130,820],'p');label('화도',()=>[-500,90,70],'p');label('미륵도',()=>[600,160,-40],'p');label('한산도',()=>[-600,135,-420],'p');
 label('유인대',()=>sim.t<ST[4]&&[sim.J[2].x,20,sim.J[2].z]);label('대장선',()=>sim.t>ST[3]&&[sim.J[48].x,20,sim.J[48].z]);label('거북선',()=>sim.t>ST[4]+8&&sim.t<ST[7]&&[sim.J[56].x,16,sim.J[56].z]);label('거북선',()=>sim.t>ST[4]+8&&sim.t<ST[7]&&[sim.J[57].x,16,sim.J[57].z]);
 label('뒤처진 14척',()=>sim.t>ST[5]&&[sim.K[66].x,18,sim.K[66].z]);
 function draw(rdt,sdt){
   const pr=Math.min(devicePixelRatio||1,1.5),W=Math.max(1,innerWidth*pr|0),H=Math.max(1,innerHeight*pr|0);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  const[gx,gz]=aim(),e=1-Math.exp(-rdt*2.4);for(const k of['yaw','pitch','dist'])cam[k]+=(want[k]-cam[k])*e;cam.tx+=(gx-cam.tx)*e;cam.tz+=(gz-cam.tz)*e;
+  const[gx,gz]=aim(),e=1-Math.exp(-rdt*2.6);for(const k of['yaw','pitch','dist'])cam[k]+=(want[k]-cam[k])*e;cam.tx+=(gx-cam.tx)*e;cam.tz+=(gz-cam.tz)*e;
   const asp=W/H,ds=cam.dist*(asp<1.2?1.2/Math.max(.55,asp):1),cp=Math.cos(cam.pitch),eye=[cam.tx+Math.sin(cam.yaw)*cp*ds,Math.sin(cam.pitch)*ds+6,cam.tz-Math.cos(cam.yaw)*cp*ds];
   const f=1/Math.tan(.42),n=2,F=5200,PR=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]);
   const z=nrm([eye[0]-cam.tx,eye[1]-4,eye[2]-cam.tz]),x=nrm(crs([0,1,0],z)),y=crs(z,x),V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt3(x,eye),-dt3(y,eye),-dt3(z,eye),1]),VP=mul(PR,V);
@@ -349,6 +351,8 @@ function frame(now){const r=Math.min(.12,(now-last)/1000);last=now;let sd=0;
     const g=SIG.find(q=>sim.t>=q[0]&&sim.t<q[1]);$('sig').style.opacity=g?1:0;if(g)$('sig').textContent=g[2]}
   requestAnimationFrame(frame)}
 if(gl){initGL();snap();setText(0);requestAnimationFrame(frame)}else{$('h').textContent='화면을 열 수 없습니다';$('tx').textContent='이 브라우저에서 3D 그리기(WebGL2)를 켜 주세요.'}
+
+/*공통 마우스*/(()=>{let on=false;addEventListener('pointerdown',e=>{on=e.target.id==='gl';if(on)getSelection().removeAllRanges()},true);addEventListener('contextmenu',e=>{if(on||!e.target.closest?.('#side,dialog'))e.preventDefault()},true)})();
 </script>
 </body>
 </html>

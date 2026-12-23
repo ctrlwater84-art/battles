@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="기원전 480년 살라미스 해전을 8단계로 보는 움직이는 화면. 그리스 배와 크세르크세스의 눈으로도 볼 수 있습니다.">
+<title>살라미스 배우기: 기원전 480년 9월 말</title>
+<style>
+:root{--ink:#1b2326;--paper:#efe6d2;--red:#a8382b;--blue:#23566b;--ochre:#8a5a12;--line:rgba(27,35,38,.26)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7f9ba0;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#gl:active{cursor:grabbing}
+.serif{font-family:Batang,"AppleMyungjo","Noto Serif KR",serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
+#side{position:fixed;left:16px;top:16px;width:350px;max-height:calc(100% - 150px);overflow:auto;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3);padding:18px 20px}
+#side h1{font-size:25px;line-height:1.3;margin:0 0 10px;text-wrap:balance}
+#side p{margin:0 0 12px;font-size:15px;line-height:1.7}
+#ev{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#ev li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55}
+#ev b{font-size:12px;line-height:1.7}
+.g0{color:var(--blue)}.g1{color:var(--ochre)}.g2{color:var(--red)}
+#score{position:fixed;right:16px;top:16px;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3);padding:12px 16px;font-size:13px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
+#score i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+#score b{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+#sig{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 20px;font-size:18px;opacity:0;transition:opacity .25s;pointer-events:none}
+#bar{position:fixed;left:16px;right:16px;bottom:14px;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3)}
+#steps{display:grid;grid-template-columns:repeat(8,1fr)}
+#steps button{padding:10px 6px 9px;font-size:13px;text-align:left;border-right:1px solid var(--line);position:relative}
+#steps button:last-child{border:0}
+#steps button i{position:absolute;left:0;top:0;height:4px;width:0;background:var(--red)}
+#steps button.on{font-weight:700;background:rgba(168,56,43,.09)}
+#tools{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);align-items:stretch}
+#tools button{padding:10px 14px;font-size:14px;border-right:1px solid var(--line)}
+#tools button.on{background:var(--ink);color:var(--paper)}
+#tools span{padding:10px 4px 10px 14px;font-size:13px;opacity:.75}
+#play{min-width:92px;background:var(--red);color:#fff;font-weight:700}
+.lb{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-size:13px;text-shadow:0 1px 3px #0b1a20,0 0 8px #0b1a20;white-space:nowrap}
+.lb.p{font-family:Batang,serif;font-size:17px}
+dialog{border:0;background:var(--paper);color:var(--ink);padding:26px 30px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(10,20,24,.5)}
+dialog::backdrop{background:rgba(12,24,30,.55)}
+dialog h2{margin:0 0 12px;font-size:26px}
+dialog h3{margin:18px 0 6px;font-size:16px}
+dialog p,dialog li{font-size:14.5px;line-height:1.7}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+dialog a{color:var(--blue)}
+dialog .x{background:var(--ink);color:var(--paper);padding:10px 20px;margin-top:10px}
+@media(max-width:820px){#side{left:8px;right:8px;top:8px;width:auto;max-height:36%;padding:12px 14px}#side h1{font-size:19px}#score{display:none}#sig{top:39%;white-space:nowrap}#bar{left:0;right:0;bottom:0}#steps button{font-size:0;padding:14px 0}#steps button::after{content:attr(data-n);font-size:14px;display:block;text-align:center}#tools button{padding:9px 10px;font-size:13px}.two{grid-template-columns:1fr}}
+#score em{grid-column:1/-1;font-style:normal;font-size:12px;max-width:215px;line-height:1.5;opacity:.8;margin-top:4px}
+.lb.g{color:#c5ecff;font-weight:700}.lb.r{color:#ffd0c0;font-weight:700}.lb.k{color:#ffe08a;font-weight:700;font-size:14px}
+dialog table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}dialog th,dialog td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}dialog td:first-child{min-width:84px;font-weight:700}
+#gl,#labels,#sig,#hold,#score,#bar{-webkit-user-select:none;user-select:none}
+#tools .home{padding:10px 14px;font-size:14px;color:inherit}
+#tools .home:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="labels"></div>
+<section id="side" aria-live="polite"><h1 class="serif" id="h"></h1><p id="tx"></p><ul id="ev"></ul></section>
+<div id="score"><span><i style="background:#4fb4dc"></i>그리스 배</span><b id="sj"></b><span><i style="background:#f0603f"></i>페르시아 배</span><b id="sk"></b><span>잃은 그리스 배</span><b id="sb"></b><span>잃은 페르시아 배</span><b id="sc"></b><em>배 한 척은 약 5척입니다. 잃은 수는 디오도로스만 전합니다.</em></div>
+<div id="sig"></div>
+<div id="bar"><div id="steps"></div><div id="tools">
+<button id="play">멈추기</button>
+<span>빠르기</span><button data-s="1" class="on">1배</button><button data-s="2">2배</button><button data-s="4">4배</button>
+<span>누구의 눈</span><button data-e="" class="on">하늘</button><button data-e="g">그리스 배</button><button data-e="x">크세르크세스</button>
+<button id="swell">너울과 바람</button><button id="view">위에서 보기</button><button id="snd">소리 켜기</button><button id="info">자료와 한계</button><a class="home" href="index.html">다른 전투</a></div></div>
+<dialog id="dlg"><h2 class="serif" tabindex="-1" autofocus style="outline:0">이 해전을 볼 때 알아 둘 점</h2>
+<p>이 화면은 주로 헤로도토스가 전하는 이야기를 따라 미리 정한 움직임입니다. 헤로도토스는 약 50년 뒤에 글을 썼습니다. 가장 이른 글은 8년 뒤에 무대에 오른 아이스킬로스의 비극 『페르시아인들』입니다. 계산으로 승패를 낸 것이 아닙니다.</p>
+<p>5단계에서 “그리스 배”와 “크세르크세스”의 눈을 번갈아 보세요. 물 위에서는 앞의 배만 보이고, 산기슭에서는 엉킨 모습이 다 보입니다.</p>
+<h3>자료가 서로 다른 곳</h3>
+<table><tr><th>내용</th><th>자료마다 다른 말</th><th>이 화면</th></tr>
+<tr><td>그리스 배</td><td>헤로도토스는 380척. 아이스킬로스는 300척과 따로 10척</td><td>약 380척</td></tr>
+<tr><td>페르시아 배</td><td>아이스킬로스는 1,000척과 빠른 배 207척. 헤로도토스의 1,207척은 원정을 시작할 때의 수. 오늘날은 600~800척으로 보는 이가 많음</td><td>약 700척</td></tr>
+<tr><td>잃은 배</td><td>디오도로스만 그리스 40척, 페르시아 200척 넘게라고 전함</td><td>약 40척과 약 210척</td></tr>
+<tr><td>물길에 들어온 때</td><td>밤에 이미 들어왔다는 풀이와, 새벽에 들어왔다는 풀이가 맞섬</td><td>새벽. 정답이라는 뜻은 아님</td></tr>
+<tr><td>늘어선 방향</td><td>헤로도토스는 서쪽 끝과 동쪽 끝을 말함. 남북으로 늘어섰다는 풀이도 있음</td><td>물길을 따라 마주 봄</td></tr>
+<tr><td>그리스군의 오른쪽</td><td>헤로도토스는 스파르타. 디오도로스는 아이기나와 메가라</td><td>스파르타</td></tr>
+<tr><td>뒤로 물러난 까닭</td><td>헤로도토스는 까닭을 적지 않음. 끌어들이려는 꾀였다는 것은 오늘날의 풀이</td><td>정하지 않음</td></tr>
+<tr><td>먼저 나간 배</td><td>아테네와 아이기나가 서로 자기네 배라고 함</td><td>아테네 쪽에서 나감</td></tr>
+<tr><td>너울과 바람</td><td>플루타르코스만 전함</td><td>단추로 켬. 처음에는 끔</td></tr>
+<tr><td>코린토스 함대</td><td>아테네 사람들은 처음에 달아났다고 함. 코린토스와 나머지 그리스는 아니라고 함</td><td>가운데에서 싸움</td></tr>
+<tr><td>이집트 함대</td><td>디오도로스는 메가라 쪽 물길을 막으러 갔다고 함. 헤로도토스에는 없음</td><td>따로 그리지 않음</td></tr>
+<tr><td>작은 섬에 내린 때</td><td>헤로도토스는 싸우는 가운데. 아이스킬로스는 바다에서 이긴 뒤</td><td>마지막 단계</td></tr>
+<tr><td>날짜</td><td>9월 23일쯤이라는 풀이와 29일이라는 풀이가 있음</td><td>9월 말</td></tr></table>
+<h3>우리가 정한 것</h3>
+<p>배마다의 자리와 길, 부딪친 차례, 걸린 시간, 아이기나 함대의 처음 자리, 물가와 산의 모양, 페르시아 배를 나라별로 나눈 수, 노가 부러진 배의 수입니다. 물길은 실제 지형이 아니라 간추린 모양이고, 배는 물길에 견줘 훨씬 크게 그렸습니다. 배의 빛깔은 두 편을 알아보기 쉽게 정했습니다.</p>
+<h3>출처</h3>
+<ul><li><a href="https://www.gutenberg.org/ebooks/2456">헤로도토스, 『역사』 8권 42~48장, 70~96장 (매콜리 영역)</a>: 가장 많이 따랐습니다.</li>
+<li><a href="https://www.gutenberg.org/ebooks/8714">아이스킬로스, 『페르시아인들』 (모스헤드 영역)</a></li>
+<li><a href="https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0084:book=11:chapter=18">디오도로스, 『역사 총서』 11권 17~19장 (올드파더 영역)</a></li>
+<li><a href="https://www.gutenberg.org/ebooks/674">플루타르코스, 「테미스토클레스전」 (영역)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Battle_of_Salamis">영어 위키백과, Battle of Salamis</a>: 오늘날의 풀이</li>
+<li><a href="https://www.livius.org/battle/salamis-480-bce/">Livius.org</a>, <a href="https://www.historyofwar.org/articles/battles_salamis_480.html">History of War</a>: 날짜와 풀이</li></ul>
+<button class="x" id="dx">닫기</button></dialog>
+<script>
+'use strict';
+/*SIM-BEGIN*/
+const TAU=Math.PI*2,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// +z = 아티카 쪽, -z = 살라미스 쪽, +x = 서쪽(엘레우시스), -x = 동쪽(피레우스, 팔레론). t는 화면의 초이고 실제 시각이 아니다. 배 한 척 = 약 5척
+const ST=[0,22,46,78,103,128,154,182],END=210,PER=5;
+const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mixv=(a,b,t)=>a+(b-a)*t;
+const key=(K,t)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){const a=K[i-1],b=K[i];return mixv(a[1],b[1],ss(a[0],b[0],t))}return K[K.length-1][1]};
+// ---- 땅의 높이. 0보다 낮으면 바다. 실제 지형이 아니라 간추린 모양이다 ----
+const h2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)},vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,u=a*a*(3-2*a),v=b*b*(3-2*b);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};
+const coastS=x=>-178+Math.sin(x*.021)*9-520*ss(-545,-660,x)-75*Math.exp(-(((x+250)/55)**2)),coastA=x=>148+Math.sin(x*.017+1)*11+222*ss(-590,-760,x),ISL=[-478,42,66,24];
+const rise=(d,H,x,z)=>d<0?Math.max(-16,d*.25):Math.min(d*.3,5)+ss(25,250,d)*H*(.45+vn(x*.011,z*.011)*.75+vn(x*.03+7,z*.03)*.2);
+const height=(x,z)=>{const e=Math.hypot((x-ISL[0])/ISL[2],(z-ISL[1])/ISL[3]);return Math.max(rise(coastS(x)-z,75,x,z),rise(z-coastA(x),70+75*Math.exp(-(((x-90)/330)**2)),x,z),e<1?(1-e*e)*9:Math.max(-16,(1-e)*8))};
+// ---- 두 함대. 서쪽 끝부터 적는다 ----
+const GN=[['아테네',36],['여러 도시',10],['칼키스',4],['시키온',3],['코린토스',8],['메가라',4],['에피다우로스',2],['스파르타',3]];
+const PN=[['페니키아',35],['키프로스',17],['킬리키아',12],['팜필리아',3],['리키아',6],['카리아',8],['이집트',23],['도리아',3],['섬들',2],['헬레스폰토스',12],['아이올리스',7],['이오니아',12]];
+const list=N=>N.flatMap(([n,k])=>Array(k).fill(n));
+// 두 편의 앞줄이 있는 곳(z)
+const GF=t=>key([[62,-88],[78,-88],[89,-124],[94,-124],[102,-5],[112,7],[127,20],[150,38],[166,58],[180,60]],t),PF=t=>key([[78,62],[91,38],[99,22],[112,30],[127,42],[150,60],[165,76]],t),PG=t=>key([[96,22],[112,17],[128,16],[160,14]],t),tang=t=>ss(96,112,t)*(1-ss(170,185,t));
+class Sim{
+  constructor(){this.t=0;this.s=77;this.ev=[];this.J=[];this.K=[];this.B=[];this.M=[];this.over=false;this.lead=null;
+    list(GN).forEach((n,i)=>{const f=i>>1,r=i%2;this.J.push(this.mk((17-f)*13.6,-146-r*6,0,{n,f,r}))});
+    for(let i=0;i<6;i++)this.J.push(this.mk(-262-(i%3)*15,-176-(i/3|0)*20,0,{n:'아이기나',f:40+i,r:i/3|0,aeg:i+1}));
+    this.J.forEach((s,i)=>{s.i=i;s.sx=s.x});
+    list(PN).forEach((n,i)=>{const f=i/3|0,r=i%3;this.K.push(this.mk(-735-(i%14)*21,58+(i/14|0)*22,Math.PI/2,{n,f,r,i,go:45+f*.2,fl:r===0?129+f*.22+this.r()*13:143+f*.15+this.r()*12,sx:(23-f)*11,bz:-222+f*7.9}))});
+    const J=this.J,K=this.K;this.lead=J[26];this.lead.name='먼저 나간 배';this.flag=J[12];this.eye=J[34];this.chief=J.find(s=>s.n==='스파르타');const c=K.filter(s=>s.n==='카리아');this.art=c.find(s=>s.r===0);this.cal=c.filter(s=>s.r===1).pop();this.art.fl=1e9;this.cal.fl=1e9;this.hunt=J[32];
+    for(const s of[this.lead,this.flag,this.eye,this.chief,this.hunt])s.safe=1;
+    // 언제 몇 척이 무너지는지는 우리가 정했다. 모두 42척(약 210척), 그리스 8척(약 40척)
+    const L=(a,b,n,k)=>Array.from({length:n},(_,i)=>({t:a+(b-a)*(n>1?i/(n-1):0),k}));this.plan=[{t:96,k:'first'},...L(104,127,11,'front'),...L(130,152,13,'front'),...L(154,162,4,'shore'),...L(155,177,10,'aeg'),...L(156,163,2,'front')];this.gl=[106,112,118,124,131,137,144,150];
+    for(let i=0;i<5;i++)this.B.push(this.mk(i?-392-i*13:-40,i?-190:-140,i?0:-Math.PI/2,{boat:i,wait:1}));
+    for(let i=0;i<70;i++){const per=i<40,a=this.r()*TAU,e=Math.sqrt(this.r())*.68;this.M.push({per,x:ISL[0]+Math.cos(a)*ISL[2]*e,z:ISL[1]+Math.sin(a)*ISL[3]*e,a:per?Math.PI:0,down:0,at:per?36+this.r()*5:195+this.r()*4,die:per?198+this.r()*9:1e9})}}
+  r(){let t=this.s+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+  mk(x,z,h,o){return Object.assign({x,z,h,v:0,sink:0,oar:0,seed:this.r()*50,out:false,dead:false},o)}
+  // 멀면 뱃머리를 돌려 가고, 가까우면 뱃머리를 둔 채 노로 자리를 맞춘다(뒤로 물러나기 포함)
+  steer(s,x,z,vm,turn,dt,face,near=30){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz);if(s.oar)vm*=.6;
+    if(face!==undefined&&d<near){s.h=wrap(s.h+clamp(wrap(face-s.h),-turn*dt,turn*dt));const v=Math.min(d*1.1,13);s.v+=clamp(-s.v,-22*dt,22*dt);if(d>.1){s.x+=dx/d*v*dt;s.z+=dz/d*v*dt}s.sl=v;return}
+    const e=wrap(Math.atan2(dx,dz)-s.h);s.sl=0;s.h=wrap(s.h+clamp(e,-turn*dt,turn*dt));s.v+=clamp(Math.min(vm,Math.max(4,d*.9))*Math.max(.15,Math.cos(e))-s.v,-18*dt,18*dt)}
+  greek(s,dt){const t=this.t;if(s.tar){const p=s.tar;return this.steer(s,p.x,p.z,26,1.8,dt)}
+    if(s===this.hunt&&t>134&&t<this.hunted+0){const a=this.art;return this.steer(s,a.x+Math.sin(a.h)*-22,a.z+Math.cos(a.h)*-22,22,1.5,dt)}
+    if(s.aeg){const i=s.aeg-1;if(t<60)return;if(t<138)return this.steer(s,-262-(i%3)*15,-104-(i/3|0)*20,16,1,dt,0);return this.steer(s,-348-(i%2)*26,34+(i>>1)*27,20,1.2,dt,t>146?.9:undefined,24)}
+    if(t<54+s.r*2)return;let z=GF(t)-s.r*21;if(s===this.lead&&t>90.5&&t<100)z=Math.max(z,PF(t)-13);
+    this.steer(s,s.sx,z,22,1.3,dt,0,s===this.lead?46:40)}
+  persian(s,dt){const t=this.t,i=s.i;
+    if(s.ground)return;
+    if(t<22)return;
+    if(t<s.go)return this.steer(s,-592-s.r*25,s.bz+(t>34?Math.sin(t*.45+s.r*2)*13:0),19,1.2,dt,Math.PI/2,34);
+    if(s===this.art&&t>136){if(!this.calHit){const c=this.cal;return this.steer(s,c.x,c.z,t>141?24:10,1.7,dt)}}
+    if(t>=s.fl||this.calHit&&s===this.art){if(s.shore){return this.steer(s,s.x+4,coastA(s.x)+10,15,1,dt)}const S=s.lane??=(s.x<-120&&i%4===0?-34:105+(i%3)*8);
+      if(s.x>-300)return this.steer(s,s.x-70,mixv(S,s.z,s.x>-190?.45:0),25,1.5,dt);if(s.x>-575)return this.steer(s,-585,S+(S>0?14:0),26,1.5,dt);return this.steer(s,-1260,170+(i%9)*12,27,1.2,dt)}
+    const k=tang(t),sx=s.sx*(1-.09*k)+Math.sin(t*.42+i*1.7)*6*k,push=s.r&&t>128?-13*ss(128,138,t):0;let z=PF(t)+s.r*PG(t)+push+Math.sin(t*.6+i*2.3)*4*k;
+    if(t<80&&s.x<-405){const L=s.bz<25?-26+(i%4)*8:80+(i%5)*9;return this.steer(s,-385,L,37,1.7,dt)}
+    this.steer(s,sx,z,t<80?37:15,1.7,dt,Math.PI+Math.sin(i*4.7+t*.17)*.95*k,t<80?34:44)}
+  hit(p,g){p.out=true;p.oar=1;p.sinkT=this.t+2+this.r()*7;p.cap=this.r()<.5?.3:1.5;this.ev.push({k:'hit',x:p.x,z:p.z});if(g){g.tar=null;g.v*=.3}}
+  rams(){const t=this.t,free=(k)=>this.J.filter(g=>!g.out&&!g.tar&&(k==='aeg'?g.aeg:!g.aeg&&g.r===0&&g!==this.eye&&g!==this.hunt&&g!==this.lead&&g!==this.chief));
+    for(const e of this.plan){if(e.done||t<e.t-3.5)continue;
+      if(e.p&&(e.p.out||t>e.t+(e.k==='shore'?25:7))){if(e.g)e.g.tar=null;e.p.want=0;e.p=e.g=null}
+      if(!e.p){let b=e.k==='aeg'?125:70,G=e.k==='first'?[this.lead]:free(e.k);if(e.k==='shore'){const L=this.K.filter(p=>!p.out&&!p.want&&!p.shore&&p.n==='페니키아'&&p.x>20&&!this.K.some(o=>o.shore&&Math.abs(o.x-p.x)<24)).sort((a,c)=>c.z-a.z);if(L[0]){e.p=L[0];e.p.shore=e.p.want=1;e.p.fl=0;e.t=t+3.5}continue}
+        for(const p of this.K){if(p.out||p.want||p===this.art||p===this.cal||p.ground)continue;if(e.k==='aeg'&&(p.x>-215||p.x<-480))continue;for(const g of G){const d=Math.hypot(p.x-g.x,p.z-g.z);if(d<b){b=d;e.p=p;e.g=g}}}
+        if(!e.p)continue;e.p.want=1;e.g.tar=e.p;if(t>e.t)e.t=t}
+      if(e.k==='shore'){const p=e.p;if(height(p.x+Math.sin(p.h)*8,p.z+Math.cos(p.h)*8)>-1){p.ground=true;e.done=1;this.hit(p);p.sinkT=1e9}continue}
+      if(Math.hypot(e.p.x-e.g.x,e.p.z-e.g.z)<13.5&&t>e.t-1.5){this.hit(e.p,e.g);e.done=1}}
+    for(let q=0;q<this.gl.length;q++)if(this.gl[q]<=t){let b=1e9,G=null;for(const g of this.J){if(g.out||g.safe||g.aeg||g.tar||g.r)continue;for(const p of this.K){if(p.out)continue;const d=Math.hypot(p.x-g.x,p.z-g.z)+Math.abs(g.f-((q*11+3)%35))*2;if(d<b){b=d;G=g}}}if(G)this.hit(G);this.gl.splice(q,1);break}
+    if(!this.calHit&&t>141&&Math.hypot(this.art.x-this.cal.x,this.art.z-this.cal.z)<13.5){this.calHit=t;this.hunted=t+2;this.hit(this.cal);this.cal.sinkT=t+2;this.cal.cap=1.5}}
+  get hunted(){return this.h_??1e9}set hunted(v){this.h_=v}
+  step(dt){const t=this.t+=dt;this.rams();
+    for(const s of this.J)if(!s.out)this.greek(s,dt);for(const s of this.K)if(!s.out)this.persian(s,dt);
+    for(const b of this.B){if(!b.boat){if(t>3)this.steer(b,t<9?-190:-640,t<9?-60:-14,33,1.8,dt);if(t>26)b.dead=true,b.sink=2}else if(t>183){b.wait=0;this.steer(b,ISL[0]+(b.boat-2.5)*20,ISL[1]-ISL[3]-9,21,1.4,dt,0,10)}}
+    for(const m of this.M)if(t>m.die)m.down=Math.min(1,m.down+dt*1.5);
+    const A=[...this.J,...this.K].filter(s=>!s.dead);
+    for(const s of A){if(s.out)s.v*=Math.max(0,1-dt*1.4);if(!s.ground){s.x+=Math.sin(s.h)*s.v*dt;s.z+=Math.cos(s.h)*s.v*dt}}
+    for(const b of this.B)if(!b.dead){b.x+=Math.sin(b.h)*b.v*dt;b.z+=Math.cos(b.h)*b.v*dt}
+    // 배끼리 밀어냄. 엉켰을 때 뱃머리가 어긋난 채 닿으면 노가 부러진다
+    A.sort((a,b)=>a.x-b.x);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length&&A[j].x-A[i].x<12;j++){const a=A[i],b=A[j],dx=b.x-a.x,dz=b.z-a.z,q=dx*dx+dz*dz,ka=a.i!==undefined&&a.f!==undefined&&a.go,kb=b.go,R=ka&&kb?t>96&&t<160?10.3:11.5:12;if(q<R*R&&q>.001){const d=Math.sqrt(q),p=(R-d)*.5*Math.min(1,dt*6)/d;if(!a.ground){a.x-=dx*p;a.z-=dz*p}if(!b.ground){b.x+=dx*p;b.z+=dz*p}
+      if(ka&&kb&&t>104&&t<160&&d<10&&!a.oar&&!b.oar&&Math.abs(wrap(a.h-b.h))>.7&&this.r()<dt*.032){(this.r()<.5?a:b).oar=1;this.ev.push({k:'oar',x:(a.x+b.x)/2,z:(a.z+b.z)/2})}}}
+    for(const s of A){if(s.ground||s.shore)continue;const h=height(s.x,s.z);if(h>-3.4){const gx=height(s.x+3,s.z)-height(s.x-3,s.z),gz=height(s.x,s.z+3)-height(s.x,s.z-3),l=Math.hypot(gx,gz)||1,p=Math.min(28*dt,(h+3.4)*3);s.x-=gx/l*p;s.z-=gz/l*p}}
+    for(const s of A)if(s.sinkT&&t>=s.sinkT){s.dead=true;this.ev.push({k:'sink',x:s.x,z:s.z})}
+    for(const s of[...this.J,...this.K])if(s.dead)s.sink=Math.min(s.cap,s.sink+dt*.13);
+    if(t>=END)this.over=true}
+  count(){const n=(a,f)=>a.filter(f).length;return{g:n(this.J,s=>!s.out),p:n(this.K,s=>!s.out),gx:n(this.J,s=>s.out),px:n(this.K,s=>s.out),oar:n(this.K,s=>s.oar&&!s.out)}}
+}
+/*SIM-END*/
+const $=id=>document.getElementById(id),cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true,alpha:false});
+let eyeOf='',sim=new Sim(),running=true,speed=1,clockT=0;
+const COMMON=`#version 300 es
+precision highp float;
+uniform mat4 VP;uniform vec3 eye;uniform float T;
+uniform vec3 SUN;uniform float D,Q;
+#define LIT mix(vec3(.36,.44,.62),vec3(1.),smoothstep(0.,.5,D))
+float wave(vec2 p){return sin(p.x*.05+T*.9)*.55+sin(p.y*.065-T*.75+p.x*.02)*.5+Q*1.5*sin(p.x*.045-T*1.5);}
+vec3 skyc(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.96,.78,.58),vec3(.55,.70,.74),smoothstep(0.,.22,y));c=mix(c,vec3(.22,.42,.54),smoothstep(.15,.8,y));vec3 dy=mix(vec3(.80,.86,.86),vec3(.24,.50,.68),smoothstep(0.,.6,y)),ng=mix(vec3(.11,.16,.25),vec3(.025,.045,.10),smoothstep(0.,.5,y));c=mix(mix(ng,c,smoothstep(0.,.5,D)),dy,smoothstep(.5,1.,D));float sg=smoothstep(.02,.5,D);
+ float s=max(dot(d,SUN),0.);return c+vec3(1.,.62,.3)*sg*(pow(s,9.)*.28+pow(s,90.)*.45)*(1.-.5*D);}
+vec3 fog(vec3 c,vec3 w){vec3 v=w-eye;float l=length(v);vec3 d=v/l;d.y=.015+.8*abs(d.y);return mix(c,skyc(normalize(d)),1.-exp(-pow(l*.00058,1.7)));}
+`;
+function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,COMMON+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(const n of['VP','eye','T','M','iVP','H','C','SUN','D','Q','TL'])u[n]=gl.getUniformLocation(p,n);return{p,u}}
+
+// ---------- 배 모양 ----------
+class Mesh{
+  constructor(){this.v=[]}
+  tri(a,b,c,k){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);for(const p of[a,b,c])this.v.push(...p,...n,...k)}
+  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
+  box(x,y,z,w,h,l,k){const X=w/2,Z=l/2,p=(i,j,m)=>[x+i*X,y+j*h,z+m*Z];
+    this.quad(p(-1,1,-1),p(1,1,-1),p(1,1,1),p(-1,1,1),k);this.quad(p(-1,0,-1),p(-1,1,-1),p(-1,1,1),p(-1,0,1),k);this.quad(p(1,0,-1),p(1,1,-1),p(1,1,1),p(1,0,1),k);this.quad(p(-1,0,-1),p(1,0,-1),p(1,1,-1),p(-1,1,-1),k);this.quad(p(-1,0,1),p(1,0,1),p(1,1,1),p(-1,1,1),k)}
+  loft(S,k,deck){for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];for(const s of[-1,1])this.quad([s*a[2],a[4],a[0]],[s*a[1],a[3],a[0]],[s*b[1],b[3],b[0]],[s*b[2],b[4],b[0]],k);
+      this.quad([-a[1],a[3]-.15,a[0]],[a[1],a[3]-.15,a[0]],[b[1],b[3]-.15,b[0]],[-b[1],b[3]-.15,b[0]],deck)}
+    for(const e of[S[0],S[S.length-1]])this.quad([-e[2],e[4],e[0]],[e[2],e[4],e[0]],[e[1],e[3],e[0]],[-e[1],e[3],e[0]],k)}
+  roof(x,y,z,w,h,l,k){const X=w/2,Z=l/2,r=l*.22;const a=[x-X,y,z-Z],b=[x+X,y,z-Z],c=[x+X,y,z+Z],d=[x-X,y,z+Z],e=[x,y+h,z-r],f=[x,y+h,z+r];this.tri(a,b,e,k);this.tri(c,d,f,k);this.quad(b,c,f,e,k);this.quad(d,a,e,f,k)}
+  sail(z,y0,y1,w,k,ribs){const n=5;for(let i=0;i<n;i++){const f=q=>[-w/2+w*q/n,Math.sin(q/n*Math.PI)*.75];const[a,az]=f(i),[b,bz]=f(i+1);this.quad([a,y0,z+az],[b,y0,z+bz],[b,y1,z+bz],[a,y1,z+az],k)}
+    if(ribs)for(let i=0;i<=ribs;i++)this.box(0,y0+(y1-y0)*i/ribs-.05,z+.45,w+.2,.1,.12,[.33,.24,.16])}
+}
+// 삼단노선: 뱃머리의 청동 충각, 눈, 세 줄의 노, 휘어 오른 고물. 싸울 때라 돛대는 그리지 않았다
+const WOOD=[.44,.28,.17],DARK=[.22,.14,.10],DECK=[.66,.52,.35],BRZ=[.86,.62,.27],WHITE=[.93,.9,.82];
+function trireme(per){const m=new Mesh(),hull=per?[.36,.17,.13]:[.23,.27,.32],trim=per?[.72,.24,.14]:[.20,.46,.66],top=per?2.5:1.75;
+  m.loft([[-8,.5,.3,per?4.2:3,1.1],[-6.4,1.15,.7,top+.5,-.3],[-3,1.45,.95,top,-.8],[3,1.45,.95,top,-.8],[6.2,1,.55,top+.15,-.5],[8.1,.22,.14,top+.9,-.2]],hull,DECK);
+  m.box(0,-.25,9.1,.42,.6,2.6,BRZ);m.box(0,-.05,10.2,.95,.2,.7,BRZ);
+  for(const s of[-1,1]){m.box(s*1.5,top-.5,-.3,.26,.34,12.4,trim);m.box(s*.62,top+.05,7.1,.12,.55,.75,WHITE);m.box(s*.69,top+.18,7.1,.1,.28,.32,DARK);
+    for(let r=0;r<3;r++)for(let i=0;i<9;i++){const z=-5.4+i*1.25+r*.34,y=.55+r*.42,x=3.7+r*.55;m.quad([s*1.4,y,z],[s*1.4,y,z+.16],[s*x,-.45,z+.34],[s*x,-.45,z+.1],r===2?[.86,.76,.56]:[.7,.58,.4])}
+    m.quad([s*.9,2.2,-7],[s*.9,2.2,-6.6],[s*1.75,-.9,-7.6],[s*1.75,-.9,-8.3],WOOD)}
+  // 고물 장식
+  const tail=(a,b,w)=>m.quad([-w,a[1],a[0]],[w,a[1],a[0]],[w,b[1],b[0]],[-w,b[1],b[0]],trim);let y=per?4.2:3;tail([-8,y],[-8.9,y+1.5],.34);tail([-8.9,y+1.5],[-8.6,y+2.8],.3);tail([-8.6,y+2.8],[-7.5,y+3.4],.42);
+  // 갑판 위의 사람들
+  if(per){for(const s of[-1,1])for(let i=0;i<8;i++)m.box(s*1.38,top,-5+i*1.35,.16,.95,.95,i%2?[.78,.58,.24]:[.56,.2,.24]);for(let i=0;i<12;i++){const x=(i%2-.5)*1.2,z=-4.8+i*.86;m.box(x,top,z,.5,1.25,.45,[[.75,.55,.22],[.5,.24,.42],[.32,.42,.5]][i%3]);m.box(x,top+1.25,z,.34,.4,.34,[.6,.42,.28])}m.box(0,top+.3,-6.2,1.5,1.4,1.3,trim)}
+  else for(let i=0;i<8;i++){const x=(i%2-.5)*1.3,z=-4.2+i*1.2;m.box(x,top,z,.5,1.2,.45,[.72,.66,.52]);m.box(x,top+1.2,z,.36,.46,.38,BRZ);m.box(x+(i%2?.36:-.36),top+.25,z,.14,.9,.85,BRZ)}
+  return m.v}
+function boatM(){const m=new Mesh();m.loft([[-3.4,.4,.2,1.4,.3],[-1,1,.6,.95,-.4],[1.5,.9,.5,1,-.4],[3.6,.12,.08,1.7,.4]],WOOD,DECK);for(const s of[-1,1])for(let i=0;i<3;i++)m.quad([s*.9,.9,-1.2+i],[s*.9,.9,-1.05+i],[s*2.9,-.3,-.9+i],[s*2.9,-.3,-1.1+i],[.8,.68,.48]);for(let i=0;i<3;i++){m.box(0,.7,-1.4+i*1.1,.6,1.2,.5,[.74,.68,.55]);m.box(0,1.9,-1.4+i*1.1,.4,.45,.4,[.6,.42,.28])}return m.v}
+function manM(per){const m=new Mesh();m.box(0,0,0,.8,1.5,.6,per?[.52,.3,.42]:[.78,.72,.6]);m.box(0,1.5,0,1,1.1,.7,per?[.78,.55,.22]:BRZ);m.box(0,2.6,0,.6,.7,.6,per?[.6,.42,.28]:BRZ);m.box(per?.5:-.55,1,.5,.9,1.3,.18,per?[.55,.36,.2]:[.72,.2,.14]);m.box(.7,.4,.3,.12,3.6,.12,WOOD);return m.v}
+// 땅은 계산과 같은 높이를 쓴다. 산꼭대기 아래 금빛 자리가 크세르크세스
+const THR=[70,236];
+function isles(){const m=new Mesh(),D=22,col=(h,x,z)=>{const n=h2(x*.13,z*.17)*.07;if(h<0){const k=Math.min(1,-h/13);return[mixv(.62,.03,k),mixv(.55,.17,k),mixv(.4,.2,k)]}return h<1.6?[.70+n,.62+n,.44]:h<9?[.47+n,.47+n,.29]:h<48?[.30+n,.38+n,.22]:[.47+n,.44+n,.34]};
+  for(let x=-1500;x<1000;x+=D)for(let z=-900;z<1000;z+=D){const H=[height(x,z),height(x+D,z),height(x+D,z+D),height(x,z+D)];const p=[[x,H[0],z],[x+D,H[1],z],[x+D,H[2],z+D],[x,H[3],z+D]];m.tri(p[0],p[2],p[1],col((H[0]+H[1]+H[2])/3,x,z));m.tri(p[0],p[3],p[2],col((H[0]+H[2]+H[3])/3,x+9,z))}
+  const y=height(...THR);m.box(THR[0],y-3,THR[1],20,4.5,14,[.62,.5,.36]);m.box(THR[0],y+1.5,THR[1],3,4,3,BRZ);m.box(THR[0],y+5,THR[1]+1.4,3,3.4,.5,BRZ);for(const a of[-8,8])for(const b of[-5,5])m.box(THR[0]+a,y+1.5,THR[1]+b,.6,9,.6,BRZ);m.roof(THR[0],y+10.5,THR[1],20,4.5,14,[.55,.16,.3]);
+  let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<900;i++){const x=-900+r()*1500,z=-520+r()*1000,h=height(x,z);if(h<3||h>70||Math.hypot(x-THR[0],z-THR[1])<34||Math.hypot(x-ISL[0],z-ISL[1])<70)continue;const w=2.4+r()*2.6,t=5+r()*6;for(let q=0;q<5;q++){const a=q/5*TAU,b=(q+1)/5*TAU;m.tri([x+Math.cos(b)*w,h-1,z+Math.sin(b)*w],[x+Math.cos(a)*w,h-1,z+Math.sin(a)*w],[x,h+t,z],[.2+r()*.05,.31+r()*.06,.17])}}
+  return m.v}
+let P,meshes,wat,part,skyV,ready=false;
+function vao(data,inst){const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
+  const o={v,n:data.length/9};if(inst){o.ib=gl.createBuffer();o.id=new Float32Array(160*8);gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);gl.bufferData(gl.ARRAY_BUFFER,o.id.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<2;i++){gl.enableVertexAttribArray(3+i);gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,32,i*16);gl.vertexAttribDivisor(3+i,1)}}return o}
+const PMAX=7000,pd=new Float32Array(PMAX*8);
+function initGL(){
+  P={
+  sky:prog(`uniform mat4 iVP;out vec3 d;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vec4 a=iVP*vec4(p,1,1);d=a.xyz/a.w-eye;gl_Position=vec4(p,.9999,1);}`,
+  `in vec3 d;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  void main(){vec3 v=normalize(d);vec3 c=skyc(v);if(v.y>0.){vec2 p=v.xz/(v.y+.12)*1.5+T*.006;float f=n(p)*.5+n(p*2.1)*.27+n(p*4.3)*.15+n(p*8.7)*.08;f=smoothstep(.5,.82,f)*smoothstep(.01,.16,v.y);c=mix(c,LIT*vec3(1.,.90,.78)+vec3(.2,.1,0.)*pow(max(dot(v,SUN),0.),6.),f*.62);}
+  float s=dot(v,SUN);c+=vec3(1.,.9,.7)*smoothstep(.9991,.9996,s)*smoothstep(.05,.4,D);o=vec4(c,1);}`),
+  ship:prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec4 a;layout(location=4)in vec4 b;uniform float M,TL;out vec3 w,N,C;out float dm,fl;
+  void main(){float sk=a.w,sg=fract(b.z)>.5?1.:-1.;float r=sin(T*1.15+b.z)*(.03+Q*(.05+.13*TL))+sk*.95*sg,q=sin(T*.9+b.z*2.)*.02-sk*.42;vec3 v=p;if(abs(p.x)>2.6&&p.y<0.){if(b.x>.5){v.x=sign(p.x)*2.2;v.y=.3;}else{float o=T*4.6+b.z;v.z+=sin(o)*.75*b.y;v.y+=max(0.,cos(o))*.9*b.y;}}v*=b.w;vec3 k=n;
+  mat2 R=mat2(cos(r),sin(r),-sin(r),cos(r)),Q=mat2(cos(q),sin(q),-sin(q),cos(q)),Y=mat2(cos(a.z),-sin(a.z),sin(a.z),cos(a.z));
+  v.xy=R*v.xy;k.xy=R*k.xy;v.yz=Q*v.yz;k.yz=Q*k.yz;v.xz=Y*v.xz;k.xz=Y*k.xz;v+=vec3(a.x,wave(a.xy)-sk*13.,a.y);v.y*=M;k.y*=M;w=v;N=k;C=c;dm=b.x;fl=b.y;gl_Position=VP*vec4(v,1);}`,
+  `in vec3 w,N,C;in float dm,fl;uniform float M;out vec4 o;void main(){if(M<0.&&w.y>.2)discard;vec3 n=normalize(N),V=normalize(eye-w);if(dot(n,V)<0.)n=-n;vec3 s=SUN;s.y*=M;
+  float d=max(dot(n,s),0.),t=pow(max(dot(-V,SUN),0.),3.);vec3 c=mix(C,vec3(.07,.055,.05),dm*.1);vec3 L=vec3(.40,.47,.54)*(.72+.38*n.y*M)+vec3(1.25,.88,.56)*d+vec3(.5,.28,.12)*t*.35;
+  c=c*L*LIT*.94;c=fog(c,w);o=vec4(M<0.?c*.62:c,1);}`),
+  fig:prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec4 a;layout(location=4)in vec4 b;const float M=1.;const float TL=0.;out vec3 w,N,C;out float dm,fl;
+  void main(){float sk=0.,sg=fract(b.z)>.5?1.:-1.;float r=sin(T*1.15+b.z)*(.03+Q*(.05+.13*TL))+b.x*1.5*sg,q=sin(T*.9+b.z*2.)*.02-sk*.42;vec3 v=p;if(abs(p.x)>2.6&&p.y<0.){if(b.x>.5){v.x=sign(p.x)*2.2;v.y=.3;}else{float o=T*4.6+b.z;v.z+=sin(o)*.75*b.y;v.y+=max(0.,cos(o))*.9*b.y;}}v*=b.w;vec3 k=n;
+  mat2 R=mat2(cos(r),sin(r),-sin(r),cos(r)),Q=mat2(cos(q),sin(q),-sin(q),cos(q)),Y=mat2(cos(a.z),-sin(a.z),sin(a.z),cos(a.z));
+  v.xy=R*v.xy;k.xy=R*k.xy;v.yz=Q*v.yz;k.yz=Q*k.yz;v.xz=Y*v.xz;k.xz=Y*k.xz;v+=vec3(a.x,a.w,a.y);w=v;N=k;C=c;dm=b.x;fl=b.y;gl_Position=VP*vec4(v,1);}`,
+  `in vec3 w,N,C;in float dm,fl;const float M=1.;out vec4 o;void main(){if(M<0.&&w.y>.2)discard;vec3 n=normalize(N),V=normalize(eye-w);if(dot(n,V)<0.)n=-n;vec3 s=SUN;s.y*=M;
+  float d=max(dot(n,s),0.),t=pow(max(dot(-V,SUN),0.),3.);vec3 c=mix(C,vec3(.07,.055,.05),dm*.1);vec3 L=vec3(.40,.47,.54)*(.72+.38*n.y*M)+vec3(1.25,.88,.56)*d+vec3(.5,.28,.12)*t*.35;
+  c=c*L*LIT*.94;c=fog(c,w);o=vec4(M<0.?c*.62:c,1);}`),
+  land:prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;out vec3 w,N,C;void main(){w=p;N=n;C=c;gl_Position=VP*vec4(p,1);}`,
+  `in vec3 w,N,C;out vec4 o;void main(){vec3 n=normalize(N);if(n.y<0.)n=-n;float d=max(dot(n,SUN),0.);o=vec4(fog(C*LIT*(vec3(.42,.5,.56)+vec3(1.15,.9,.66)*d),w),1);}`),
+  water:prog(`layout(location=0)in vec2 p;uniform vec2 C;out vec3 w;void main(){vec2 q=p*(.12+.88*dot(p,p)*.5)*2300.;q+=C;w=vec3(q.x,wave(q),q.y);gl_Position=VP*vec4(w,1);}`,
+  `in vec3 w;out vec4 o;void main(){vec2 p=w.xz;vec3 V=eye-w;float l=length(V);V/=l;float k=1./(1.+l*.0042);
+  vec2 g=vec2(cos(p.x*.05+T*.9)*.028+cos(p.y*.065-T*.75+p.x*.02)*.01,cos(p.y*.065-T*.75+p.x*.02)*.033);
+  for(int i=0;i<6;i++){float f=.16*pow(1.62,float(i)),a=float(i)*2.4+.6;vec2 d=vec2(cos(a),sin(a));float ph=dot(p,d)*f+T*(1.1+float(i)*.35)+sin(dot(p,d.yx)*f*.43+float(i)*1.7)*1.3;g+=d*cos(ph)*.052*k;}
+  vec3 n=normalize(vec3(-g.x,1.,-g.y));float F=.03+.97*pow(1.-max(dot(n,V),0.),5.);vec3 R=reflect(-V,n);R.y=abs(R.y);
+  vec3 deep=mix(vec3(.035,.20,.235),vec3(.07,.33,.34),clamp(.5+w.y*.35,0.,1.));deep+=vec3(.05,.10,.07)*pow(max(dot(-V,SUN),0.),4.);
+  deep*=mix(.3,1.,smoothstep(0.,.5,D));vec3 c=mix(deep,skyc(R),F);float sg=smoothstep(.05,.5,D);c+=vec3(1.,.76,.45)*pow(max(dot(R,SUN),0.),420.)*2.2*sg;c+=vec3(1.,.7,.4)*pow(max(dot(R,SUN),0.),40.)*.16*sg;
+  c=fog(c,w);o=vec4(c,mix(.74,1.,smoothstep(120.,900.,l)));}`),
+  part:prog(`layout(location=0)in vec4 p;layout(location=1)in vec4 c;uniform float H;out vec4 k;void main(){k=c;gl_Position=VP*vec4(p.xyz,1);gl_PointSize=clamp(p.w*H/gl_Position.w,1.,420.);}`,
+  `in vec4 k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float f=1.-r;f*=f;o=k*f;}`)};
+  meshes=[vao(trireme(0),true),vao(trireme(1),true),vao(boatM(),true),vao(manM(1),true),vao(manM(0),true)];meshes.land=vao(isles());
+  const N=190,g=[],ix=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)g.push(i/N*2-1,j/N*2-1);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;ix.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
+  wat={v:gl.createVertexArray(),n:ix.length};gl.bindVertexArray(wat.v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),gl.STATIC_DRAW);
+  part={v:gl.createVertexArray(),b:gl.createBuffer()};gl.bindVertexArray(part.v);gl.bindBuffer(gl.ARRAY_BUFFER,part.b);gl.bufferData(gl.ARRAY_BUFFER,pd.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)}
+  skyV=gl.createVertexArray();gl.bindVertexArray(null);ready=true;
+}
+
+// ---------- 연기, 불, 물보라 ----------
+let parts=[];const rnd=(a,b)=>a+Math.random()*(b-a);
+// add=1이면 빛처럼 더해진다
+function puff(x,y,z,vx,vy,vz,life,s0,s1,r,g,b,a,add,grav){if(parts.length<PMAX-300)parts.push({x,y,z,vx,vy,vz,l:0,life,s0,s1,r,g,b,a,add:add||0,grav:grav||0})}
+function events(){
+  for(const e of sim.ev){const{x,z}=e;
+    if(e.k==='hit'){for(let i=0;i<14;i++)puff(x+rnd(-2,2),.6,z+rnd(-2,2),rnd(-5,5),rnd(6,15),rnd(-5,5),rnd(.7,1.4),1.3,3.4,.93,.97,.97,.75,0,17);for(let i=0;i<9;i++)puff(x,2.4,z,rnd(-9,9),rnd(5,13),rnd(-9,9),rnd(.7,1.4),.9,.5,.34,.21,.12,1,0,18);puff(x,1,z,0,0,0,2.4,5,17,.9,.96,.95,.5);boom(.14)}
+    else if(e.k==='oar'){for(let i=0;i<7;i++)puff(x+rnd(-2,2),1.6,z+rnd(-2,2),rnd(-6,6),rnd(4,9),rnd(-6,6),rnd(.5,1),.7,.4,.8,.68,.46,1,0,18);for(let i=0;i<4;i++)puff(x,.6,z,rnd(-3,3),rnd(4,8),rnd(-3,3),.8,1,2.6,.93,.97,.97,.6,0,17);boom(.05)}
+    else if(e.k==='sink'){for(let i=0;i<12;i++)puff(x+rnd(-4,4),.6,z+rnd(-5,5),0,.4,0,rnd(1.4,3),2,8,.9,.95,.95,.45);boom(.07)}}
+  sim.ev.length=0}
+function emit(dt){for(const a of[sim.J,sim.K])for(const s of a){
+    if(s.dead){if(s.sink<Math.min(1,s.cap)&&Math.random()<dt*6)puff(s.x+rnd(-4,4),.7,s.z+rnd(-5,5),0,.3,0,2.4,2,7,.9,.95,.95,.4);continue}
+    const v=Math.max(s.v,(s.sl||0)*.5);if(v>3&&Math.random()<dt*v*.2){const c=Math.sin(s.h),d=Math.cos(s.h),q=rnd(-3.2,3.2);puff(s.x-c*6+d*q,.6,s.z-d*6-c*q,0,0,0,rnd(1.2,2.4),1.2,4.6,.88,.94,.93,.32)}}}
+function drawParts(dt){let n=0,w=0;const put=(x,y,z,s,r,g,b,a,add)=>{const o=n++*8;pd[o]=x;pd[o+1]=y;pd[o+2]=z;pd[o+3]=s;pd[o+4]=r*a;pd[o+5]=g*a;pd[o+6]=b*a;pd[o+7]=add?0:a};
+  for(const p of parts){p.l+=dt;if(p.l>=p.life)continue;const drag=Math.max(0,1-dt*(p.grav?.3:1.5));p.vx*=drag;p.vz*=drag;p.vy=p.vy*(p.grav?1:Math.max(0,1-dt*.5))-p.grav*dt;p.x+=p.vx*dt+(p.grav?0:dt*(.3+swell*5));p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.2&&p.grav)continue;parts[w++]=p;
+    const q=p.l/p.life;put(p.x,p.y,p.z,p.s0+(p.s1-p.s0)*Math.sqrt(q),p.r,p.g,p.b,p.a*(1-q)*Math.min(1,q*12+.35),p.add)}
+  parts.length=w;
+  const near=cam.dist<120?.3:1;for(const s of sim.J)if(!s.out)put(s.x,1,s.z,24,.18,.62,.95,.46*near,0);for(const s of sim.K)if(!s.out)put(s.x,1,s.z,23,.98,.28,.14,.36*near,0);{const a=sim.art;if(sim.t>134&&sim.t<158)put(a.x,3,a.z,32,1,.82,.25,.7,0);const b=sim.B[0];if(sim.t<22)put(b.x,2.2,b.z,17,1,.82,.4,.85,1)}
+  return n}
+
+// ---------- 소리 ----------
+let ac=null,nb=null,lastB=0,sound=false;
+function boom(v){if(!sound||!ac)return;const t=ac.currentTime;if(t-lastB<.05)return;lastB=t;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.playbackRate.value=rnd(.5,.9);f.type='lowpass';f.frequency.setValueAtTime(rnd(420,800),t);f.frequency.exponentialRampToValueAtTime(60,t+.8);g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+1);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+1)}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'소리 끄기':'소리 켜기';$('snd').classList.toggle('on',sound);if(sound&&!ac){ac=new AudioContext();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac&&sound)ac.resume()};
+
+
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function inv(m){const r=[],s=[];for(let i=0;i<4;i++){r.push([m[i],m[4+i],m[8+i],m[12+i]].map(Number));s.push([0,1,2,3].map(j=>+(i===j)))}
+  for(let c=0;c<4;c++){let p=c;for(let i=c;i<4;i++)if(Math.abs(r[i][c])>Math.abs(r[p][c]))p=i;[r[c],r[p]]=[r[p],r[c]];[s[c],s[p]]=[s[p],s[c]];const d=r[c][c];for(let j=0;j<4;j++){r[c][j]/=d;s[c][j]/=d}for(let i=0;i<4;i++)if(i!==c){const f=r[i][c];for(let j=0;j<4;j++){r[i][j]-=f*r[c][j];s[i][j]-=f*s[c][j]}}}
+  const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[j*4+i]=s[i][j];return o}
+
+// ---------- 설명 ----------
+const G=['기록','연구자 풀이','우리 가정'];
+const TEXT=[
+['1. 거짓 소식','페르시아 왕 크세르크세스가 아테네를 차지했습니다. 그리스 함대는 살라미스섬에 모였지만, 여러 도시가 물러나자고 합니다. 아테네의 테미스토클레스는 밤에 하인 시킨노스를 작은 배에 태워 보냅니다. “그리스군이 겁을 먹고 달아나려 합니다.” 적이 믿고 싶어 할 말이었습니다.',[[0,'시킨노스를 몰래 보내 그리스군이 달아나려 한다고 알렸다 (헤로도토스)'],[0,'한 그리스인이 와서 속였다. 이름은 적지 않았다 (아이스킬로스)'],[2,'두 함대의 자리와 물가의 모양']]],
+['2. 막힌 길목','페르시아 함대는 그 말을 믿고 밤에 배를 띄워 길목을 막습니다. 두 물길 사이의 작은 섬 프시탈레이아에도 병사를 내려놓습니다. 그런데 달아나는 배는 없습니다. 막은 쪽의 노꾼들만 밤새 노를 젓습니다.',[[0,'잠을 자지 못하고 밤새 준비했다 (헤로도토스)'],[0,'밤새 배를 물길에서 움직이게 했다 (아이스킬로스)'],[0,'섬에 병사를 두어 떠밀려 온 사람을 구하거나 죽이게 했다 (헤로도토스)']]],
+['3. 새벽의 노래','날이 밝습니다. 페르시아 배들이 긴 줄로 좁은 물길에 들어섭니다. 그때 노래와 나팔 소리가 들립니다. 달아난다던 그리스군이 줄을 맞춰 나옵니다. 서쪽 끝에서는 아테네와 페니키아가, 동쪽 끝에서는 스파르타와 이오니아가 마주 봅니다.',[[0,'그리스군의 노래와 나팔을 듣고 두려움에 빠졌다 (아이스킬로스)'],[0,'아테네의 맞은편은 페니키아, 스파르타의 맞은편은 이오니아 (헤로도토스)'],[1,'밤에 이미 물길 안에 들어와 있었다는 풀이도 있다'],[2,'긴 줄로 들어서는 모습']]],
+['4. 물러나다 들이받다','그리스 배들이 뱃머리를 적에게 둔 채 뒤로 물러납니다. 곧 뭍에 닿을 듯합니다. 그때 한 척이 앞으로 나가 페르시아 배를 들이받습니다. 나머지도 모두 뒤따릅니다.',[[0,'뒤로 노를 저어 뭍에 닿으려 할 때 한 척이 나가 들이받았다 (헤로도토스)'],[0,'아테네와 아이기나가 서로 자기네 배가 먼저였다고 했다 (헤로도토스)'],[1,'물러난 것이 끌어들이는 꾀였다고 보는 풀이도 있다']]],
+['5. 엉킨 배들','좁은 물길에 배가 너무 많습니다. 페르시아 배들은 줄이 흐트러지고, 같은 편끼리 부딪쳐 노가 부러집니다. 옆을 드러낸 배를 그리스 배가 들이받습니다. 많은 수가 오히려 짐이 됩니다. “크세르크세스”의 눈으로도 보세요.',[[0,'좁은 곳에 몰려 서로 돕지 못하고, 부딪쳐 서로의 노를 부러뜨렸다 (아이스킬로스)'],[0,'그리스군은 줄을 지켰고 페르시아군은 줄이 무너졌다 (헤로도토스)'],[0,'좁아서 몇 척을 줄에서 빼다가 어지러워졌다 (디오도로스)']]],
+['6. 앞은 달아나고 뒤는 밀려들고','앞선 배들이 뱃머리를 돌려 달아납니다. 그런데 뒤의 배들은 왕에게 용맹을 보이려고 앞으로 나옵니다. 둘이 부딪칩니다. 여왕 아르테미시아는 쫓기다가 같은 편 배를 들이받습니다. 쫓던 아테네 배는 그 배를 그리스 편으로 알고 다른 배를 쫓습니다.',[[0,'앞선 배가 달아날 때 뒤의 배가 나오다 부딪쳐 가장 많이 죽었다 (헤로도토스)'],[0,'아르테미시아가 칼린다의 배를 들이받아 가라앉혔다. 일부러였는지는 모른다 (헤로도토스)'],[2,'두 일의 앞뒤, 부딪친 자리']]],
+['7. 물길 끝의 아이기나','아테네 배들이 달아나는 배를 뒤쫓습니다. 페니키아 배 몇 척은 물가로 밀려 올라갑니다. 물길 끝에서는 아이기나 함대가 기다리고 있습니다. 아테네를 벗어난 배들이 이번에는 아이기나 앞으로 뛰어듭니다.',[[0,'아이기나 배들이 물길에서 기다리다 빠져나가는 배를 쳤다 (헤로도토스)'],[0,'아테네가 페니키아와 키프로스 배를 물가까지 쫓았다 (디오도로스)'],[2,'아이기나 함대가 기다린 자리']]],
+['8. 남은 바다','살아남은 페르시아 배들은 팔레론으로 물러갑니다. 아테네의 아리스테이데스는 보병을 이끌고 작은 섬에 내립니다. 섬의 페르시아 병사들은 모두 죽습니다. 크세르크세스는 돌아가지만 전쟁은 끝나지 않았습니다. 승부는 이듬해 플라타이아의 들판에서 납니다.',[[0,'그리스는 40척, 페르시아는 200척 넘게 잃었다. 붙잡힌 배는 따로다 (디오도로스)'],[0,'섬에 내린 때를 헤로도토스는 싸우는 가운데로, 아이스킬로스는 이긴 뒤로 전한다'],[2,'어느 배가 언제 가라앉았는지']]]];
+let cur=-1;const stage=()=>{let i=0;while(i<7&&sim.t>=ST[i+1])i++;return i};
+function setText(i){cur=i;const x=TEXT[i];$('h').textContent=x[0];$('tx').textContent=x[1];$('ev').innerHTML=x[2].map(([g,s])=>`<li><b class="g${g}">${G[g]}</b><span>${s}</span></li>`).join('');$('side').scrollTop=0;[...$('steps').children].forEach((b,k)=>b.classList.toggle('on',k===i))}
+TEXT.forEach((x,i)=>{const b=document.createElement('button');b.dataset.n=i+1;b.innerHTML='<i></i>'+x[0];b.title=x[0];b.onclick=()=>goTo(i);$('steps').append(b)});
+const SIG=[[5,10,'“그리스군이 달아나려 합니다”'],[60,66,'그리스군의 노래와 나팔'],[92,96,'한 척이 먼저 나감'],[142,147,'아르테미시아가 같은 편 배를 들이받음']];
+// ---------- 카메라 ----------
+const cam={yaw:0,pitch:.75,dist:560,tx:-330,tz:60};let free=false,topV=false;const want={yaw:0,pitch:.75,dist:1050};
+const VIEW=[[-330,-20,600,.56,.12],[-440,10,600,.66,.3],[-25,0,560,.6,.16],[72,-30,410,.5,.2],[52,46,310,.6,-.12],[32,60,345,.68,.1],[-270,50,500,.66,.2],[-440,50,470,.6,.2]];
+const ptr=new Map();let pinch=0;const pan=(dx,dy)=>{const k=want.dist*.0014,c=Math.cos(want.yaw),s=Math.sin(want.yaw);want.tx=clamp(want.tx+(dx*c-dy*s)*k,-900,400);want.tz=clamp(want.tz+(dx*s+dy*c)*k,-260,260)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;free=true;
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)want.dist=clamp(want.dist*pinch/d,28,1500);pinch=d;pan(dx/2,dy/2)}else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{want.yaw+=dx*.006;want.pitch=clamp(want.pitch+dy*.005,.09,1.5)}};
+cv.addEventListener('wheel',e=>{e.preventDefault();free=true;want.dist=clamp(want.dist*Math.exp(e.deltaY*.001),28,1500)},{passive:false});
+function light(){const t=sim.t,D=ss(44,60,t)*.5+ss(66,110,t)*.5,k=clamp((t-46)/150,0,1);return{D,S:D<.02?nrm([.45,.62,-.4]):nrm([mixv(-.92,-.3,k),mixv(.16,.72,ss(0,.8,k)),mixv(.3,-.34,k)])}}
+let swell=0,swellOn=false;
+function aim(){if(free)return[want.tx,want.tz];const r=stageAim();want.tx=r[0];want.tz=r[1];return r}
+function stageAim(){const i=stage(),v=VIEW[i];if(!free&&eyeOf){const g=sim.eye;Object.assign(want,eyeOf==='g'?{dist:46,pitch:.17,yaw:0}:{dist:310,pitch:.44,yaw:Math.PI});return eyeOf==='g'?[g.x,g.z+16]:[i<2?-120:35,-10]}
+  if(!free){want.dist=topV?Math.max(620,v[2]*1.15):v[2];want.pitch=topV?1.5:v[3];want.yaw=topV?0:v[4]}return[v[0],v[1]]}
+const labels=[];function label(t,f,c){const e=document.createElement('div');e.className='lb '+(c||'');e.textContent=t;$('labels').append(e);labels.push([e,f])}
+label('살라미스섬',()=>[60,46,-330],'p');label('아티카',()=>[-150,70,360],'p');label('프시탈레이아',()=>[ISL[0],20,ISL[1]],'p');label('피레우스와 팔레론 쪽',()=>[-900,40,470]);label('엘레우시스 쪽',()=>[400,20,0]);label('크세르크세스',()=>sim.t>46&&eyeOf!=='x'&&[THR[0],height(...THR)+20,THR[1]],'k');
+const mid=(L,n,a,b)=>()=>{if(sim.t<a||sim.t>b||eyeOf==='g')return null;const q=sim[L].filter(s=>s.n===n&&!s.out);if(q.length<2)return null;return[q.reduce((v,s)=>v+s.x,0)/q.length,14,q.reduce((v,s)=>v+s.z,0)/q.length]};
+for(const n of['아테네','코린토스','스파르타'])label(n,mid('J',n,64,152),'g');label('아이기나',mid('J','아이기나',64,196),'g');for(const n of['페니키아','키프로스','이집트','이오니아'])label(n,mid('K',n,72,136),'r');
+label('시킨노스의 배',()=>{const b=sim.B[0];return sim.t<22&&[b.x,10,b.z]},'k');label('먼저 나간 배',()=>sim.t>91&&sim.t<101&&[sim.lead.x,13,sim.lead.z],'k');label('아르테미시아',()=>sim.t>134&&sim.t<158&&[sim.art.x,14,sim.art.z],'k');label('아리스테이데스의 보병',()=>sim.t>184&&[ISL[0],12,ISL[1]-46],'k');label('페르시아 함대',()=>sim.t<44&&[sim.t<22?-880:-625,18,sim.t<22?150:60],'r');label('그리스 함대',()=>sim.t<60&&[20,18,-146],'g');
+function draw(rdt,sdt){
+  const pr=Math.min(devicePixelRatio||1,1.5),W=Math.max(1,innerWidth*pr|0),H=Math.max(1,innerHeight*pr|0);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const[gx,gz]=aim(),e=1-Math.exp(-rdt*2.6);for(const k of['yaw','pitch','dist'])cam[k]+=(want[k]-cam[k])*e;cam.tx+=(gx-cam.tx)*e;cam.tz+=(gz-cam.tz)*e;
+  const asp=W/H,ds=cam.dist*(asp<1.2?1.2/Math.max(.55,asp):1),cp=Math.cos(cam.pitch),eye=[cam.tx+Math.sin(cam.yaw)*cp*ds,Math.max(Math.sin(cam.pitch)*ds+6,height(cam.tx+Math.sin(cam.yaw)*cp*ds,cam.tz-Math.cos(cam.yaw)*cp*ds)+9),cam.tz-Math.cos(cam.yaw)*cp*ds];
+  const f=1/Math.tan(.42),n=2,F=5200,PR=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]);
+  const z=nrm([eye[0]-cam.tx,eye[1]-4,eye[2]-cam.tz]),x=nrm(crs([0,1,0],z)),y=crs(z,x),V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt3(x,eye),-dt3(y,eye),-dt3(z,eye),1]),VP=mul(PR,V);
+  const LG=light();swell+=((swellOn?1:0)-swell)*Math.min(1,rdt*1.2);
+  const use=p=>{gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.VP,false,VP);gl.uniform3fv(p.u.eye,eye);gl.uniform1f(p.u.T,clockT);gl.uniform3fv(p.u.SUN,LG.S);gl.uniform1f(p.u.D,LG.D);gl.uniform1f(p.u.Q,swell)};
+  gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(.6,.7,.72,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.depthMask(false);use(P.sky);gl.uniformMatrix4fv(P.sky.u.iVP,false,inv(VP));gl.bindVertexArray(skyV);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
+  use(P.land);gl.bindVertexArray(meshes.land.v);gl.drawArrays(gl.TRIANGLES,0,meshes.land.n);
+  const put=(m,i,x,y,h,sk,dm,sl,sd,sz)=>{const o=i*8,D=m.id;D[o]=x;D[o+1]=y;D[o+2]=h;D[o+3]=sk;D[o+4]=dm;D[o+5]=sl;D[o+6]=sd;D[o+7]=sz};
+  [sim.J,sim.K,sim.B].forEach((a,k)=>{const m=meshes[k];let i=0;for(const s of a){if(s.sink>=1.4||s.wait)continue;put(m,i++,s.x,s.z,s.h,s.sink+(s.ground?.02:0),s.oar?1:0,s.out?0:Math.min(1,(s.v+(s.sl||0))/9),s.seed,k===2?1.5:s===sim.flag||s===sim.chief||s===sim.art?1.12:.98)}m.c=i;gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.id)});
+  [1,0].forEach((per,k)=>{const m=meshes[3+k];let i=0;for(const q of sim.M)if(!!per===q.per&&sim.t>q.at)put(m,i++,q.x,q.z,q.a,height(q.x,q.z)-.2,q.down,0,1,1.45);m.c=i;gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.id)});
+  use(P.fig);for(const k of[3,4]){gl.bindVertexArray(meshes[k].v);gl.drawArraysInstanced(gl.TRIANGLES,0,meshes[k].n,meshes[k].c)}
+  const ships=M=>{use(P.ship);gl.uniform1f(P.ship.u.M,M);for(let k=0;k<3;k++){gl.uniform1f(P.ship.u.TL,k===1?1:0);gl.bindVertexArray(meshes[k].v);gl.drawArraysInstanced(gl.TRIANGLES,0,meshes[k].n,meshes[k].c)}};
+  ships(-1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);use(P.water);gl.uniform2f(P.water.u.C,cam.tx,cam.tz+100);gl.bindVertexArray(wat.v);gl.drawElements(gl.TRIANGLES,wat.n,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);ships(1);
+  const np=drawParts(sdt);if(np){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);use(P.part);gl.uniform1f(P.part.u.H,H*f*.5);gl.bindVertexArray(part.v);gl.bindBuffer(gl.ARRAY_BUFFER,part.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,pd,0,np*8);gl.drawArrays(gl.POINTS,0,np);gl.depthMask(true)}
+  gl.bindVertexArray(null);
+  const sr=$('side').getBoundingClientRect();
+  for(const[el,fn]of labels){const p=fn();let ok=!!p;if(ok){const w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15],X=((VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w*.5+.5)*innerWidth,Y=(.5-(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w*.5)*innerHeight;ok=w>0&&X>20&&X<innerWidth-60&&Y>10&&Y<innerHeight-125&&!(X-40<sr.right&&Y<sr.bottom+10&&Y>sr.top-20);if(ok)el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-100%)`}el.style.display=ok?'':'none'}
+}
+// ---------- 진행 ----------
+const DT=1/30;
+function rebuild(t){sim=new Sim();while(sim.t<t-1e-6)sim.step(DT);sim.ev.length=0;parts=[];cur=-1}
+function snap(){const[x,z]=aim();cam.tx=x;cam.tz=z;if(!free)Object.assign(cam,want)}
+function play(v){running=v;$('play').textContent=v?'멈추기':sim.over?'처음부터':'이어 보기'}
+function goTo(i){free=false;rebuild(ST[i]+.01);snap();play(true)}
+$('play').onclick=()=>{if(sim.over)goTo(0);else play(!running)};
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{speed=+b.dataset.s;for(const c of document.querySelectorAll('[data-s]'))c.classList.toggle('on',c===b)};
+for(const b of document.querySelectorAll('[data-e]'))b.onclick=()=>{eyeOf=b.dataset.e;free=false;if(eyeOf&&topV)$('view').click();for(const c of document.querySelectorAll('[data-e]'))c.classList.toggle('on',c===b)};
+$('swell').onclick=()=>{swellOn=!swellOn;$('swell').classList.toggle('on',swellOn)};
+$('view').onclick=()=>{topV=!topV;free=false;if(topV&&eyeOf)document.querySelector('[data-e=""]').click();$('view').textContent=topV?'비스듬히 보기':'위에서 보기'};
+$('info').onclick=()=>{$('dlg').showModal();$('dlg').scrollTop=0};$('dx').onclick=()=>$('dlg').close();
+window.study={goTo,rebuild,state:()=>({t:sim.t,stage:stage(),over:sim.over,eye:eyeOf,...sim.count()}),speed:n=>speed=n,snap};
+let last=performance.now(),acc=0,hudT=0;
+function frame(now){const r=Math.min(.12,(now-last)/1000);last=now;let sd=0;
+  if(running&&!sim.over){acc+=r*speed;while(acc>=DT&&!sim.over){sim.step(DT);acc-=DT;sd+=DT}emit(sd);events();if(sim.over)play(false)}
+  clockT+=r;draw(r,sd);
+  if((hudT-=r)<0){hudT=.1;const i=stage();if(i!==cur)setText(i);const c=sim.count();$('sj').textContent='약 '+c.g*5+'척';$('sk').textContent='약 '+c.p*5+'척';$('sb').textContent=c.gx?'약 '+c.gx*5+'척':'없음';$('sc').textContent=c.px?'약 '+c.px*5+'척':'없음';
+    [...$('steps').children].forEach((b,k)=>b.firstChild.style.width=clamp((sim.t-ST[k])/((ST[k+1]||END)-ST[k]),0,1)*100+'%');
+    const g=SIG.find(q=>sim.t>=q[0]&&sim.t<q[1]);$('sig').style.opacity=g?1:0;if(g)$('sig').textContent=g[2]}
+  requestAnimationFrame(frame)}
+if(gl){initGL();snap();setText(0);requestAnimationFrame(frame)}else{$('h').textContent='화면을 열 수 없습니다';$('tx').textContent='이 브라우저에서 3D 그리기(WebGL2)를 켜 주세요.'}
+
+/*공통 마우스*/(()=>{let on=false;addEventListener('pointerdown',e=>{on=e.target.id==='gl';if(on)getSelection().removeAllRanges()},true);addEventListener('contextmenu',e=>{if(on||!e.target.closest?.('#side,dialog'))e.preventDefault()},true)})();
+</script>
+</body>
+</html>
