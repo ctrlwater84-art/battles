@@ -54,6 +54,7 @@ dialog td,dialog th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;te
 dialog .x{background:var(--ink);color:var(--paper);padding:10px 20px;margin-top:10px}
 @media(max-width:820px){#side{left:8px;right:8px;top:8px;width:auto;max-height:34%;padding:12px 14px}#side h1{font-size:19px;padding-right:80px}#score{top:12px;right:14px;width:auto;padding:4px 8px;box-shadow:none}#clock{font-size:18px}#date,#hold,#key{display:none}#bar{left:0;right:0;bottom:0}#steps button{font-size:0;padding:14px 0}#steps button::after{content:attr(data-n);font-size:14px;display:block;text-align:center}#tools button{padding:9px 10px;font-size:13px}#tools span{padding:9px 4px 9px 10px}}
 #gl,#labels,#sig,#hold,#score,#bar{-webkit-user-select:none;user-select:none}
+#help{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:calc(100vw - 24px);padding:9px 6px 9px 18px;background:#1d2529;color:#f1e9d8;font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(10,16,20,.35)}#help[hidden]{display:none}#help b{color:#ffd479;font-weight:700;margin-right:6px}#help span{white-space:nowrap}#help button{background:none;border:0;color:inherit;font:inherit;padding:6px 12px;cursor:pointer;text-decoration:underline;white-space:nowrap}@media(max-width:820px){#help{gap:4px 14px;font-size:13px;padding:8px 4px 8px 12px}#help p{flex-direction:column;gap:2px!important}}#help p{display:flex;gap:18px;margin:0}
 #tools .home{padding:10px 14px;font-size:14px;color:inherit}
 #tools .home:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 </style>
@@ -301,7 +302,10 @@ function frame(now){const r=Math.min(.12,(now-last)/1000);last=now;let sd=0;if(r
   clockT+=r;draw(r,sd);if((hudT-=r)<0){hudT=.1;const i=stage();if(i!==cur)setText(i);hud();[...$('steps').children].forEach((b,k)=>b.firstChild.style.width=clamp((sim.t-ST[k])/((ST[k+1]||END)-ST[k]),0,1)*100+'%')}requestAnimationFrame(frame)}
 if(gl){initGL();snap();setText(0);hud();requestAnimationFrame(frame)}else{$('h').textContent='화면을 열 수 없습니다';$('tx').textContent='이 브라우저에서 3D 그리기(WebGL2)를 켜 주세요.'}
 
-/*공통 마우스*/(()=>{let on=false;addEventListener('pointerdown',e=>{on=e.target.id==='gl';if(on)getSelection().removeAllRanges()},true);addEventListener('contextmenu',e=>{if(on||!e.target.closest?.('#side,dialog'))e.preventDefault()},true)})();
+/*공통 마우스*/(()=>{let on=false;addEventListener('pointerdown',e=>{on=e.target.id==='gl';if(on)getSelection().removeAllRanges()},true);addEventListener('contextmenu',e=>{if(on||!e.target.closest?.('#side,dialog'))e.preventDefault()},true);
+const touch=matchMedia('(pointer:coarse)').matches,help=document.createElement('div'),btn=document.createElement('button');help.id='help';help.setAttribute('role','note');help.innerHTML='<p>'+(touch?[['한 손가락','돌려 보기'],['두 손가락','옮기기'],['벌리기, 오므리기','가까이, 멀리']]:[['왼쪽 끌기','돌려 보기'],['오른쪽 끌기','옮기기'],['휠','가까이, 멀리']]).map(([a,b])=>'<span><b>'+a+'</b> '+b+'</span>').join(' ')+'</p> <button>닫기</button>';btn.id='how';btn.textContent='조작법';
+const show=v=>{help.hidden=!v;btn.classList.toggle('on',v);btn.setAttribute('aria-expanded',v)};document.getElementById('bar').append(help);document.getElementById('info').after(btn);help.querySelector('button').onclick=()=>show(false);btn.onclick=()=>show(help.hidden);show(true);
+let far=0,at=null;const gl=document.getElementById('gl');gl.addEventListener('pointerdown',e=>{at=[e.clientX,e.clientY];far=0});gl.addEventListener('pointermove',e=>{if(at)far=Math.max(far,Math.hypot(e.clientX-at[0],e.clientY-at[1]))});addEventListener('pointerup',()=>{if(at&&far>40)show(false);at=null});gl.addEventListener('wheel',()=>show(false),{passive:true})})();
 </script>
 </body>
 </html>
