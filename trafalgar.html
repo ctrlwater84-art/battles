@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="1805년 트라팔가르 해전을 8단계로 보는 움직이는 화면. 큰 배 60척이 모두 나오고, 넬슨과 뒤마누아르의 눈으로도 볼 수 있습니다.">
+<title>트라팔가르 배우기: 1805년 10월 21일</title>
+<style>
+:root{--ink:#1b2326;--paper:#efe6d2;--red:#a8382b;--blue:#23566b;--ochre:#8a5a12;--line:rgba(27,35,38,.26)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7f9ba0;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#gl:active{cursor:grabbing}
+.serif{font-family:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
+#side{position:fixed;left:16px;top:16px;width:350px;max-height:calc(100% - 150px);overflow:auto;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3);padding:18px 20px}
+#side h1{font-size:25px;line-height:1.3;margin:0 0 10px;text-wrap:balance}
+#side p{margin:0 0 12px;font-size:15px;line-height:1.7}
+#ev{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#ev li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.55}
+#ev b{font-size:12px;line-height:1.7}
+.g0{color:var(--blue)}.g1{color:var(--ochre)}.g2{color:var(--red)}
+#score{position:fixed;right:16px;top:16px;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3);padding:12px 16px;font-size:13px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
+#score i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+#score b{text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+#sig{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 20px;font-size:18px;opacity:0;transition:opacity .25s;pointer-events:none}
+#bar{position:fixed;left:16px;right:16px;bottom:14px;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3)}
+#steps{display:grid;grid-template-columns:repeat(8,1fr)}
+#steps button{padding:10px 6px 9px;font-size:13px;text-align:left;border-right:1px solid var(--line);position:relative}
+#steps button:last-child{border:0}
+#steps button i{position:absolute;left:0;top:0;height:4px;width:0;background:var(--red)}
+#steps button.on{font-weight:700;background:rgba(168,56,43,.09)}
+#tools{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);align-items:stretch}
+#tools button{padding:10px 14px;font-size:14px;border-right:1px solid var(--line)}
+#tools button.on{background:var(--ink);color:var(--paper)}
+#tools span{padding:10px 4px 10px 14px;font-size:13px;opacity:.75}
+#play{min-width:92px;background:var(--red);color:#fff;font-weight:700}
+.lb{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-size:13px;text-shadow:0 1px 3px #0b1a20,0 0 8px #0b1a20;white-space:nowrap}
+.lb.p{font-family:inherit;font-size:17px}
+dialog{border:0;background:var(--paper);color:var(--ink);padding:26px 30px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(10,20,24,.5)}
+dialog::backdrop{background:rgba(12,24,30,.55)}
+dialog h2{margin:0 0 12px;font-size:26px}
+dialog h3{margin:18px 0 6px;font-size:16px}
+dialog p,dialog li{font-size:14.5px;line-height:1.7}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+dialog a{color:var(--blue)}
+dialog .x{background:var(--ink);color:var(--paper);padding:10px 20px;margin-top:10px}
+@media(max-width:820px){#side{left:8px;right:8px;top:8px;width:auto;max-height:36%;padding:12px 14px}#side h1{font-size:19px}#score{display:none}#sig{top:39%;white-space:nowrap}#bar{left:0;right:0;bottom:0}#steps button{font-size:0;padding:14px 0}#steps button::after{content:attr(data-n);font-size:14px;display:block;text-align:center}#tools button{padding:9px 10px;font-size:13px}.two{grid-template-columns:1fr}}
+#score em{grid-column:1/-1;font-style:normal;font-size:12px;max-width:215px;line-height:1.5;opacity:.8;margin-top:4px}
+.lb.g{color:#c5ecff;font-weight:700}.lb.r{color:#ffd0c0;font-weight:700}.lb.k{color:#ffe08a;font-weight:700;font-size:14px}
+dialog table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}dialog th,dialog td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}dialog td:first-child{min-width:84px;font-weight:700}
+#gl,#labels,#sig,#hold,#score,#bar{-webkit-user-select:none;user-select:none}
+#help{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:calc(100vw - 24px);padding:9px 6px 9px 18px;background:#1d2529;color:#f1e9d8;font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(10,16,20,.35)}#help[hidden]{display:none}#help b{color:#ffd479;font-weight:700;margin-right:6px}#help span{white-space:nowrap}#help button{background:none;border:0;color:inherit;font:inherit;padding:6px 12px;cursor:pointer;text-decoration:underline;white-space:nowrap}@media(max-width:820px){#help{gap:4px 14px;font-size:13px;padding:8px 4px 8px 12px}#help p{flex-direction:column;gap:2px!important}}#help p{display:flex;gap:18px;margin:0}
+#tools .home{padding:10px 14px;font-size:14px;color:inherit}
+#tools .home:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="labels"></div>
+<section id="side" aria-live="polite"><h1 class="serif" id="h"></h1><p id="tx"></p><ul id="ev"></ul></section>
+<div id="score"><span><i style="background:#4fb4dc"></i>영국</span><b id="sj"></b><span><i style="background:#f0603f"></i>싸우는 연합 함대</span><b id="sk"></b><span><i style="background:#9b9687"></i>항복하거나 불탄 배</span><b id="sb"></b><span><i></i>빠져나가는 배</span><b id="sc"></b><em>화면의 한 척이 실제 한 척입니다. 연합 함대는 프랑스와 스페인입니다.</em></div>
+<div id="sig"></div>
+<div id="bar"><div id="steps"></div><div id="tools">
+<button id="play">멈추기</button>
+<span>빠르기</span><button data-s="1" class="on">1배</button><button data-s="2">2배</button><button data-s="4">4배</button>
+<span>누구의 눈</span><button data-e="" class="on">하늘</button><button data-e="n">넬슨</button><button data-e="d">뒤마누아르</button>
+<button id="smoke" class="on">포 연기</button><button id="wind">바람</button><button id="plan">넬슨의 계획</button><button id="view">위에서 보기</button><button id="snd">소리 켜기</button><button id="info">자료와 한계</button><a class="home" href="index.html">다른 전투</a></div></div>
+<dialog id="dlg"><h2 class="serif" tabindex="-1" autofocus style="outline:0">이 해전을 볼 때 알아 둘 점</h2>
+<p>이 화면은 그날 있었던 사람들의 글과 나중의 정리를 따라 미리 정한 움직임입니다. 계산으로 승패를 낸 것이 아닙니다. 약 10시간의 일을 3분 30초로 줄였습니다. 배마다 적은 시각이 달라서 시각보다 차례를 믿는 것이 좋습니다.</p>
+<p>3단계에서는 “넬슨”의 눈으로, 7단계에서는 “뒤마누아르”의 눈으로 보세요. 한쪽은 쏘지 못한 채 다가가고, 한쪽은 돌아서지 못한 채 멀어집니다.</p>
+<h3>자료가 서로 다른 곳</h3>
+<table><tr><th>내용</th><th>자료마다 다른 말</th><th>이 화면</th></tr>
+<tr><td>붙잡힌 배</td><td>콜링우드는 19척, 사우디는 20척, 배마다의 표를 세면 17척과 불탄 1척</td><td>17척과 불탄 1척</td></tr>
+<tr><td>줄을 뚫은 때</td><td>로열 소버린은 11시 40분~12시 10분, 빅토리는 12시 20분~1시</td><td>차례만 보여 줌</td></tr>
+<tr><td>돌아선 방식</td><td>차례로 돌았다는 기록과, 모두 함께 돌라는 명령이 있었다는 항해일지</td><td>모두 함께</td></tr>
+<tr><td>초승달의 방향</td><td>콜링우드는 영국에서 볼 때 오목했다고 함. 한 목격 그림은 반대</td><td>영국에서 볼 때 오목</td></tr>
+<tr><td>바람</td><td>그날 있었던 이들은 서쪽. 나중의 글에는 북서쪽, 남서쪽도 있음</td><td>서쪽</td></tr>
+<tr><td>넬슨이 처음에 북쪽으로 향한 까닭</td><td>카디스로 가는 길을 막으려 했다는 말과, 앞쪽 배들을 묶어 두려는 속임이었다는 말</td><td>따로 그리지 않음</td></tr>
+<tr><td>넬슨을 노리고 쏘았나</td><td>비티는 그럴듯하지만 확실하지 않다고 함</td><td>정하지 않음</td></tr>
+<tr><td>르두타블이 항복한 때</td><td>1시 30분, 1시 55분, 2시 30분</td><td>넬슨이 맞은 뒤</td></tr>
+<tr><td>뒤마누아르가 늦은 까닭</td><td>바람이 거의 없었다는 설명과, 싸움을 피했다는 비난</td><td>정하지 않음</td></tr>
+<tr><td>죽거나 다친 사람</td><td>영국은 1,600명 안팎. 연합은 죽은 사람만 수천 명</td><td>그리지 않음</td></tr></table>
+<h3>흔한 오해</h3>
+<ul><li>이 전투가 영국을 침공에서 구한 것은 아닙니다. 나폴레옹은 8월에 이미 침공군을 독일로 돌렸습니다.</li>
+<li>줄을 뚫는 싸움은 1797년에도 있었습니다. 새로운 것은 줄을 맞추지 않고 바로 들어간 것과, 함장들에게 맡긴 것입니다.</li>
+<li>스페인 무적함대와 싸운 1588년의 해전과는 다른 전투입니다.</li></ul>
+<h3>우리가 정한 것</h3>
+<p>배마다의 자세한 길과 간격, 맞붙은 짝의 대부분, 돛대가 쓰러진 차례, 걸린 시간입니다. 연합 함대의 줄은 실제로 약 8km였지만 화면에서는 줄였고, 배는 그에 견줘 크게 그렸습니다. 넬슨의 계획선은 작전 메모를 우리가 풀어 그린 것입니다. 해안은 간추린 모양이고 실제보다 가깝습니다. 돛과 선체의 빛깔은 알아보기 쉽게 정했습니다. 작은 배는 넬슨 곁의 프리깃 유리알러스만 그렸습니다.</p>
+<p>스페인 쪽 기록은 직접 읽지 못했습니다.</p>
+<h3>출처</h3>
+<ul><li><a href="https://www.gutenberg.org/ebooks/16695">넬슨의 작전 메모, 1805년 10월 9일</a>: 코벳이 엮은 책에 실림</li>
+<li><a href="https://www.naval-history.net/WW0LG-Trafalgar.htm">콜링우드의 보고서, 10월 22일</a></li>
+<li><a href="https://www.gutenberg.org/ebooks/15233">비티, 『넬슨 경의 죽음에 관한 기록』</a>: 빅토리호의 군의관</li>
+<li><a href="https://www.napoleon.org/en/history-of-the-two-empires/articles/captain-lucass-report-concerning-the-loss-of-the-vessel-redoutable-at-the-battle-of-trafalgar">르두타블호 함장 뤼카의 보고 (영역)</a></li>
+<li><a href="https://www.napoleon.org/en/history-of-the-two-empires/articles/a-harsh-but-necessary-apprenticeship-new-french-accounts-and-a-previously-unknown-sketch-of-the-battle-of-trafalgar/">프랑스 쪽 목격담과 몽블랑호 항해일지 (영역)</a></li>
+<li><a href="https://www.gutenberg.org/ebooks/16915">마한, 『넬슨의 생애』 2권</a>, <a href="https://www.gutenberg.org/ebooks/947">사우디, 『넬슨의 생애』</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Order_of_battle_at_the_Battle_of_Trafalgar">영어 위키백과, 전투 서열</a>, <a href="https://fr.wikipedia.org/wiki/Bataille_de_Trafalgar">프랑스어 위키백과</a>, <a href="https://www.historyofwar.org/articles/battles_trafalgar2.html">History of War</a>: 배의 차례와 나중의 풀이</li></ul>
+<button class="x" id="dx">닫기</button></dialog>
+<script>
+'use strict';
+/*SIM-BEGIN*/
+const TAU=Math.PI*2,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// +z = 북쪽(카디스), +x = 서쪽(바람이 불어오는 쪽), -x = 동쪽(스페인 해안). 뱃머리 h: 0 북, -π/2 동, π 남. t는 화면의 초이고 실제 시각이 아니다. 배 한 척 = 실제 한 척
+const ST=[0,22,46,78,103,128,154,182],END=212;
+const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mixv=(a,b,t)=>a+(b-a)*t;
+const h2=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)},vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,u=a*a*(3-2*a),v=b*b*(3-2*b);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};
+// 멀리 보이는 스페인 해안. 실제로는 훨씬 멀다
+const height=(x,z)=>{const d=-1180+Math.sin(z*.004)*70-x;return d<0?Math.max(-16,d*.2):Math.min(d*.2,4)+ss(30,420,d)*70*(.3+vn(x*.006,z*.006))};
+const LX=z=>95*(z/432)**2,LZ=i=>(16-i)*27; // 연합 함대의 휜 줄. 서쪽(영국 쪽)에서 보면 오목하다
+// 이름, 갑판 층, 나라, 끝: c 붙잡힘 / f 불탐 / d 뒤마누아르와 떠남 / e 카디스로, 때(붙잡히거나 떠나는 때), 쓰러진 돛대
+const AL=[['넵투노',2,'s','c',194,2],['시피옹',2,'f','d'],['앵트레피드',2,'f','c',188,3],['라요',3,'s','e',164],['포르미다블',2,'f','d'],['뒤게 트루앵',2,'f','d'],['몽블랑',2,'f','d'],['산프란시스코',2,'s','e',162],['산아구스틴',2,'s','c',176,3],['에로',2,'f','e',160],
+['산티시마 트리니다드',4,'s','c',152,3],['뷔상토르',2,'f','c',144,3],['넵튄',2,'f','e',146],['르두타블',2,'f','c',148,2],['산레안드로',2,'s','e',150],['산후스토',2,'s','e',148],['산타아나',3,'s','c',146,3],['앵동타블',2,'f','e',142],['푸괴',2,'f','c',151,2],
+['모나르카',2,'s','c',142,1],['플뤼통',2,'f','e',163],['바아마',2,'s','c',156,2],['에글',2,'f','c',168,1],['몬타녜스',2,'s','e',158],['알제시라스',2,'f','c',146.5,3],['아르고나우타',2,'s','c',150,1],['스위프트쉬르',2,'f','c',158,2],['아르고노트',2,'f','e',160],['산일데폰소',2,'s','c',162,2],['아실',2,'f','f',166,2],['프린시페 데 아스투리아스',3,'s','e',166],['베릭',2,'f','c',170,3],['산후안 네포무세노',2,'s','c',153,2]];
+// 영국: 이름, 갑판 층, 맞붙는 적, 어느 쪽(-1 동쪽으로 뚫고 들어감, 1 서쪽), 앞뒤로 비킨 거리
+const LEE=[['로열 소버린',3,16,-1,0],['벨아일',2,18,-1,3],['마스',2,20,1,4],['토넌트',2,24,-1,0],['벨레로폰',2,22,-1,2],['콜로서스',2,26,1,2],['어킬리즈',2,31,1,0],['리벤지',2,28,-1,3],['폴리피머스',2,25,1,-3],['스위프트슈어',2,29,-1,4],['드레드노트',3,32,-1,0],['디파이언스',2,22,1,0],['선더러',2,30,1,2],['디펜스',2,28,1,0],['프린스',3,29,1,0]];
+const WEA=[['빅토리',3,13,1,0],['테메레르',3,13,-1,0],['넵튠',3,10,-1,0],['리바이어던',2,9,1,0],['콩커러',2,11,-1,0],['브리타니아',3,10,1,0],['아가멤논',2,11,1,4],['에이잭스',2,14,1,-6],['오라이언',2,8,1,-14],['미노타우로스',2,6,1,-30],['스파르티에이트',2,6,1,-58]];
+class Sim{
+  constructor(){this.t=0;this.s=1805;this.ev=[];this.A=[];this.B=[];this.over=false;this.hitT=0;
+    AL.forEach(([n,dk,na,fate,when,m],i)=>{let z=LZ(i),x=LX(z)+(i%2?7:-7);
+      if(i===10)z=168;if(i===11){z=140;x=LX(z)+4}if(i===12){z=100;x=-34}if(i===13){z=106;x=LX(z)+4}if(i===14){z=62;x=-30}if(i===15){z=36;x=-20}if(i===16)x=5;if(i===17){z=-28;x=-34}if(i===18)x=6;
+      const k=this.r()*2-1,q=this.r()*2-1;this.A.push(this.mk(x+k*30,z+q*16-20,Math.PI,{al:1,n,dk,na,fate,when:when??158,mm:m||0,i,sx:x,sz:z,go:25+this.r()*13,burn:0}))});
+    LEE.forEach(([n,dk,to,side,dz],i)=>this.B.push(this.br(n,dk,to,side,dz,i,0)));WEA.forEach(([n,dk,to,side,dz],i)=>this.B.push(this.br(n,dk,to,side,dz,i,1)));
+    this.B.push(this.mk(330,640,Math.PI,{n:'아프리카',dk:2,col:2,i:0,to:10,side:1}));
+    this.B.push(this.mk(560,262,-Math.PI/2,{n:'유리알러스',dk:1,col:3,i:0}));
+    const f=n=>[...this.A,...this.B].find(s=>s.n===n);this.vic=f('빅토리');this.roy=f('로열 소버린');this.tem=f('테메레르');this.red=f('르두타블');this.buc=f('뷔상토르');this.fou=f('푸괴');this.tri=f('산티시마 트리니다드');this.ana=f('산타아나');this.dum=f('포르미다블');this.ach=f('아실');this.nep=f('넵투노');this.afr=f('아프리카');this.eur=f('유리알러스');this.gra=f('프린시페 데 아스투리아스');
+    this.mastB={'벨아일':[92,140,3],'로열 소버린':[100,150,2],'빅토리':[96,126,1]};
+    this.lock=new Set([this.vic,this.red,this.tem,this.fou])}
+  r(){let t=this.s+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+  mk(x,z,h,o){return Object.assign({x,z,h,v:0,seed:this.r()*50,mast:0,struck:false,dead:false,gone:false,gun:this.r()*3,tar:null},o)}
+  br(n,dk,to,side,dz,i,col){const x0=(col?520:400)+i*26;const jz=(this.r()-.5)*60;return this.mk(x0,(col?192:-34)+(i%2?5:-5)+jz,-Math.PI/2,{n,dk,to,side,dz,i,col,x0,jz})}
+  steer(s,x,z,vm,turn,dt,face,near=26){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz);
+    if(face!==undefined&&d<near){s.h=wrap(s.h+clamp(wrap(face-s.h),-turn*dt,turn*dt));const v=Math.min(d*.8,6);s.v+=clamp(-s.v,-9*dt,9*dt);if(d>.1){s.x+=dx/d*v*dt;s.z+=dz/d*v*dt}s.sl=v;return true}
+    const e=wrap(Math.atan2(dx,dz)-s.h);s.sl=0;s.h=wrap(s.h+clamp(e,-turn*dt,turn*dt));s.v+=clamp(vm*Math.max(.2,Math.cos(e))-s.v,-9*dt,9*dt);return false}
+  british(s,dt){const t=this.t;
+    if(s.col===3)return this.steer(s,t<60?300:t<150?210:120,t<150?250:-60,5,.6,dt,-Math.PI/2);
+    if(s.col===2){const way=t<60?[215,520]:s.z>330?[128,310]:s.z>215?[52,205]:null;if(way)return this.steer(s,...way,6.4,.7,dt);return this.steer(s,26,193,6,.7,dt,Math.PI+.5)}
+    // 두 줄로 다가감: 앞뒤 차례는 시간이 정하고, 옆 자리는 줄에서 제 목표로 부챗살처럼 벌어진다
+    const T=this.A[s.to],goal=s.side<0?T.sz-20:T.sz+(s.dz||0),X=s.x0-5*t;
+    if(!s.in){const lane=s.col?192:-34,jit=s.jz*(1-ss(24,56,t)),own=s===this.vic?122:s===this.tem?88:s===this.roy?-21:goal,z=mixv(lane+(s.i%2?5:-5),own,ss(s.col?235:270,36,s.x))+jit,zz=s.z+(z-s.z)*Math.min(1,dt*1.1);
+      const nx=s.x+(X-s.x)*Math.min(1,dt*.8);s.h=wrap(s.h+clamp(wrap(Math.atan2(-24,(zz-s.z)/dt*4.6)-s.h),-.6*dt,.6*dt));s.v=5;s.px=nx-s.x;s.x=nx;s.z=zz;
+      if(s.x<LX(s.z)+(s.side<0||s===this.vic?22:46)){s.in=t}return}
+    // 적의 줄에서: 뒤를 지나 동쪽 옆에 붙거나, 서쪽 옆에 붙는다
+    if(s===this.vic){if(t<s.in+4.6)return this.steer(s,-6,122,5,.6,dt);return this.steer(s,this.red.x+6.6,this.red.z+1,6,.6,dt,-.42)}
+    if(s===this.tem){if(!s.th&&s.x>-9)return this.steer(s,-16,84,6.2,.6,dt);s.th=1;return this.steer(s,this.red.x-6.8,this.red.z-1,6,.8,dt,-.42)}
+    const late=t>157&&{'리바이어던':[8,1,14],'오라이언':[2,-1,0],'에이잭스':[2,1,-22],'아가멤논':[8,1,-26],'브리타니아':[2,1,2],'미노타우로스':[0,-1,2],'스파르티에이트':[0,-1,-26],'콩커러':[8,-1,-8]}[s.n];
+    if(late){const e=this.A[late[0]];if(late[0]===0&&t<168)return this.steer(s,64,176-(s.n==='스파르티에이트'?26:0),5,.5,dt,-.2);return this.steer(s,e.x+late[1]*15,e.z+late[2],e.struck?0:5.5,.55,dt,s.n==='리바이어던'?.2:-.2)}
+    if(s.side<0&&!s.th){if(s.x>T.sx-9)return this.steer(s,T.sx-15,T.sz-19,5.6,.55,dt);s.th=1}
+    const g=s.n==='토넌트'?8:s.n==='벨아일'?22:13.5;this.steer(s,T.sx+s.side*g+(s.n==='벨아일'?0:0),T.sz+(s.dz||0),5.2,.6,dt,s.n==='벨아일'?.4:Math.sin(s.seed)*.14)}
+  allied(s,dt){const t=this.t,i=s.i;if(s.struck||s.burn>.6){s.v*=Math.max(0,1-dt);s.x-=.25*dt;return}
+    if(t<s.go){s.v=2;s.x+=Math.sin(t*.2+s.seed)*.4*dt;return}
+    if(t<62&&!s.ok){ // 바람 약한 바다에서 동쪽으로 돌아 북쪽을 봄
+      s.h=wrap(s.h+clamp(s.h>1?wrap(-Math.PI*.9-s.h):-s.h,-.24*dt,.24*dt)*1);if(s.h<-1e-3&&s.h>-.2||t>56)s.ok=1;const k=Math.min(1,dt*.09);s.x+=(s.sx-s.x)*k;s.z+=(s.sz-s.z)*k;s.v=1.5;return}
+    if(s===this.red){const z=t<82?82:106;return this.steer(s,s.sx,z,4,.4,dt,this.vic.in&&t>112?-.3:0,60)}
+    if(s===this.fou&&t>106){if(!s.th&&s.z<70&&t<140)return this.steer(s,-46,78,8.2,.6,dt);s.th=1;return this.steer(s,this.tem.x-7,this.tem.z-1,6,.5,dt,-.42,40)}
+    if(i<10&&t>138+i*.7){ // 앞쪽 열 척: 바람이 없어 보트로 뱃머리를 끌어 돌린다
+      const west=s.fate==='d'||i===0;s.turn=s.turn||t;const want=west?Math.PI-.35:s.fate==='c'?Math.PI:-Math.PI*.75;
+      if(!s.rd){const e=west?(s.h<-1e-6?want-s.h:want-s.h):wrap(want-s.h);s.h=wrap(s.h+clamp(e,-.13*dt,.13*dt));s.v*=Math.max(0,1-dt);if(Math.abs(wrap(want-s.h))<.12)s.rd=t;return}
+      if(s.fate==='d')return this.steer(s,175+[0,0,0,0,0,26,52][i]+(s.z<-60?90:0)+(i===1?-22:0),-700,9.5,.4,dt);
+      if(i===0)return this.steer(s,s.z>200?92:78,s.z>200?190:150,10,.5,dt,Math.PI,20);
+      if(i===2)return this.steer(s,-24,232,9.5,.5,dt,Math.PI-.3);if(i===8)return this.steer(s,30,212,6,.5,dt,Math.PI)}
+    if(s.fate==='e'&&t>s.when){const d=s.x>-120&&!s.th;if(!d)s.th=1;return d?this.steer(s,-150-i,s.z+(i<10?-6:26),8.6,.45,dt):this.steer(s,-330+(i%5)*22,1200,9.4,.4,dt)}
+    this.steer(s,s.sx,s.sz,4,.4,dt,Math.sin(t*.2+s.seed)*.07,60)}
+  fire(s,dt){const t=this.t;if((s.gun-=dt)>0||s.struck||s.dead||s.gone||s.dk===1||s.burn>.5||(!s.al&&s.col<2&&!s.in))return;const E=s.al?this.B:this.A,R=s.al?t>78?150:235:54;let b=R,e=null;
+    if(s.al&&t<62){s.gun=.5;return}
+    for(const o of E){if(o.struck||o.dead||o.dk===1||o.burn>.5)continue;const dx=o.x-s.x,dz=o.z-s.z,d=Math.hypot(dx,dz);if(d>b||d>70&&!(o===this.roy||o===this.vic||o===this.tem||o.n==='벨아일'||o===this.afr))continue;const side=Math.sin(Math.atan2(dx,dz)-s.h);if(Math.abs(side)<.55)continue;
+      // 사이에 다른 배가 있으면 쏘지 않는다
+      let block=0;for(const q of[...this.A,...this.B]){if(q===s||q===o||q.dead)continue;const a=((q.x-s.x)*dx+(q.z-s.z)*dz)/(d*d);if(a>.08&&a<.92&&Math.hypot(s.x+dx*a-q.x,s.z+dz*a-q.z)<6){block=1;break}}if(block)continue;b=d;e=o;s.side_=Math.sign(side)}
+    if(!e){s.gun=.6;return}s.tar=e;s.shot=t;const far=b>70;s.gun=(s.al?3.6:2.5)*(far?1.5:1)*(.8+this.r()*.5);this.ev.push({k:'fire',x:s.x,z:s.z,h:s.h,side:s.side_,dk:s.dk,far,tx:e.x+(this.r()-.5)*(far?26:5),tz:e.z+(this.r()-.5)*(far?26:5)})}
+  step(dt){const t=this.t+=dt,all=[...this.A,...this.B];
+    for(const s of this.B)this.british(s,dt);for(const s of this.A)if(!s.dead)this.allied(s,dt);
+    for(const s of all){if(s.dead)continue;if(!(!s.al&&s.col<2&&!s.in)){const k=s.al&&!s.th&&!s.rd&&!s.struck&&s.v<=4.1&&t<200&&!(s===this.red||s===this.fou&&t>106)?0:1;s.x+=Math.sin(s.h)*s.v*dt*k;s.z+=Math.cos(s.h)*s.v*dt*k}this.fire(s,dt)}
+    // 빅토리가 뷔상토르의 뒤를 스치며 쏨
+    if(!this.rake&&this.vic.in&&this.vic.x<9){this.rake=t;for(let i=0;i<5;i++)this.ev.push({k:'fire',x:this.vic.x-3+i*1.5,z:this.vic.z,h:-Math.PI/2,side:1,dk:3,tx:this.buc.x,tz:this.buc.z-8,big:1})}
+    if(!this.raked2&&this.roy.in&&this.roy.x<8){this.raked2=t;for(let i=0;i<5;i++)this.ev.push({k:'fire',x:this.roy.x-3+i*1.5,z:this.roy.z,h:-Math.PI/2,side:1,dk:3,tx:this.ana.x,tz:this.ana.z-8,big:1})}
+    if(!this.hitT&&t>=139){this.hitT=t;this.ev.push({k:'nelson'})}
+    for(const s of this.A){if(s.fate==='c'){const a=s.i<9?s.when-14:Math.max(86,s.when-42);s.mast=s.mm*clamp((t-a)/(s.when-a),0,1);if(!s.struck&&t>=s.when){s.struck=true;s.mast=s.mm;this.ev.push({k:'strike',x:s.x,z:s.z})}}
+      if(s.fate==='e'&&s.z>620||s.fate==='d'&&s.z<-560)s.gone=true;
+      if(s.fate==='f'){s.mast=2*ss(150,178,t);s.burn=ss(162,176,t);if(!s.dead&&t>=199){s.dead=true;this.ev.push({k:'blast',x:s.x,z:s.z})}}}
+    for(const s of this.B){const m=this.mastB[s.n];if(m)s.mast=m[2]*clamp((t-m[0])/(m[1]-m[0]),0,1)}
+    // 배끼리 겹치지 않게 민다. 배마다 앞뒤 두 원으로 본다
+    for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(a.dead||b.dead||Math.abs(a.x-b.x)>24||Math.abs(a.z-b.z)>24)continue;if(this.lock.has(a)&&this.lock.has(b))continue;const R=a.n==='알제시라스'&&b.n==='토넌트'?7:10;
+      for(const p of[-5.5,5.5])for(const q of[-5.5,5.5]){const dx=b.x+Math.sin(b.h)*q-a.x-Math.sin(a.h)*p,dz=b.z+Math.cos(b.h)*q-a.z-Math.cos(a.h)*p,d=Math.hypot(dx,dz);if(d<R&&d>.01){const k=(R-d)*.5*Math.min(1,dt*2.2)/d;const A=t>130&&this.lock.has(a),B=t>130&&this.lock.has(b);if(!A){a.x-=dx*k;a.z-=dz*k}if(!B){b.x+=dx*k;b.z+=dz*k}}}}
+    if(t>=END)this.over=true}
+  count(){const n=(a,f)=>a.filter(f).length,go=s=>s.fate==='e'&&this.t>s.when+4||s.fate==='d'&&s.rd;return{g:27,p:n(this.A,s=>!s.struck&&!s.dead&&!(s.burn>.5)&&!go(s)),cap:n(this.A,s=>s.struck),fire:n(this.A,s=>s.dead||s.burn>.5),away:n(this.A,go)}}
+}
+/*SIM-END*/
+const $=id=>document.getElementById(id),cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true,alpha:false});
+let eyeOf='',sim=new Sim(),running=true,speed=1,clockT=0;
+const COMMON=`#version 300 es
+precision highp float;
+uniform mat4 VP;uniform vec3 eye;uniform float T;
+uniform vec3 SUN;uniform float D,W;
+#define LIT (mix(vec3(.36,.44,.62),vec3(1.),smoothstep(0.,.5,D))*(1.-.42*W))
+float wave(vec2 p){return sin(p.x*.05+T*.9)*.55+sin(p.y*.065-T*.75+p.x*.02)*.5+(.8+.7*W)*sin(p.x*.045+T*1.1);}
+vec3 skyc(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.96,.78,.58),vec3(.55,.70,.74),smoothstep(0.,.22,y));c=mix(c,vec3(.22,.42,.54),smoothstep(.15,.8,y));vec3 dy=mix(vec3(.80,.86,.86),vec3(.30,.52,.68),smoothstep(0.,.6,y));c=mix(c,dy,smoothstep(.5,1.,D));c=mix(c,mix(vec3(.50,.54,.55),vec3(.17,.21,.25),smoothstep(0.,.5,y)),W);
+ float s=max(dot(d,SUN),0.);return c+vec3(1.,.62,.3)*(pow(s,9.)*.28+pow(s,90.)*.45)*(1.-.5*D)*(1.-W);}
+vec3 fog(vec3 c,vec3 w){vec3 v=w-eye;float l=length(v);vec3 d=v/l;d.y=.015+.8*abs(d.y);return mix(c,skyc(normalize(d)),1.-exp(-pow(l*.00058,1.7)));}
+`;
+function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,COMMON+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(const n of['VP','eye','T','M','iVP','H','C','SUN','D','W'])u[n]=gl.getUniformLocation(p,n);return{p,u}}
+
+// ---------- 배 모양 ----------
+class Mesh{
+  constructor(){this.v=[]}
+  tri(a,b,c,k){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);for(const p of[a,b,c])this.v.push(...p,...n,...k)}
+  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
+  box(x,y,z,w,h,l,k){const X=w/2,Z=l/2,p=(i,j,m)=>[x+i*X,y+j*h,z+m*Z];
+    this.quad(p(-1,1,-1),p(1,1,-1),p(1,1,1),p(-1,1,1),k);this.quad(p(-1,0,-1),p(-1,1,-1),p(-1,1,1),p(-1,0,1),k);this.quad(p(1,0,-1),p(1,1,-1),p(1,1,1),p(1,0,1),k);this.quad(p(-1,0,-1),p(1,0,-1),p(1,1,-1),p(-1,1,-1),k);this.quad(p(-1,0,1),p(1,0,1),p(1,1,1),p(-1,1,1),k)}
+  loft(S,k,deck){for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];for(const s of[-1,1])this.quad([s*a[2],a[4],a[0]],[s*a[1],a[3],a[0]],[s*b[1],b[3],b[0]],[s*b[2],b[4],b[0]],k);
+      this.quad([-a[1],a[3]-.15,a[0]],[a[1],a[3]-.15,a[0]],[b[1],b[3]-.15,b[0]],[-b[1],b[3]-.15,b[0]],deck)}
+    for(const e of[S[0],S[S.length-1]])this.quad([-e[2],e[4],e[0]],[e[2],e[4],e[0]],[e[1],e[3],e[0]],[-e[1],e[3],e[0]],k)}
+  roof(x,y,z,w,h,l,k){const X=w/2,Z=l/2,r=l*.22;const a=[x-X,y,z-Z],b=[x+X,y,z-Z],c=[x+X,y,z+Z],d=[x-X,y,z+Z],e=[x,y+h,z-r],f=[x,y+h,z+r];this.tri(a,b,e,k);this.tri(c,d,f,k);this.quad(b,c,f,e,k);this.quad(d,a,e,f,k)}
+  sail(z,y0,y1,w,k,ribs){const n=5;for(let i=0;i<n;i++){const f=q=>[-w/2+w*q/n,Math.sin(q/n*Math.PI)*.75];const[a,az]=f(i),[b,bz]=f(i+1);this.quad([a,y0,z+az],[b,y0,z+bz],[b,y1,z+bz],[a,y1,z+az],k)}
+    if(ribs)for(let i=0;i<=ribs;i++)this.box(0,y0+(y1-y0)*i/ribs-.05,z+.45,w+.2,.1,.12,[.33,.24,.16])}
+}
+// 돛배. 돛대와 돛에는 번호를 색의 빨강 값에 2씩 더해 적는다: 1 뒤, 2 앞, 3 가운데 돛대, 4 깃발. 셰이더가 번호를 보고 돛을 돌리고 쓰러뜨린다
+const WOOD=[.42,.28,.17],DECK=[.70,.57,.40],BLK=[.10,.09,.09],SAIL=[.93,.89,.78];
+const LOOK={b:{s:[.86,.66,.22],p:BLK},f:{s:[.70,.24,.15],p:[.16,.10,.09]},s:{s:[.72,.20,.13],p:[.88,.80,.62]}};
+function shipM(na,dk){const m=new Mesh(),L=LOOK[na],k=dk===1?.72:dk===2?.95:dk===3?1.06:1.16,top=dk*1.05+1.1,W=2.35*k,Z=8.6*k;
+  const g=(c,i)=>[c[0]+i*2,c[1],c[2]];
+  // 선체를 층마다 띠로 나눠 칠한다
+  const rib=[[-1,.72,.62],[-.8,.92,.85],[-.3,1,1],[.35,1,1],[.72,.8,.7],[.93,.38,.3],[1,0,0]],sheer=z=>z<-.6?.9*(-z-.6)/.4+.15:z>.6?.6*(z-.6)/.4:0;
+  const band=(y0,y1,c,o=0)=>{for(let i=0;i<rib.length-1;i++){const a=rib[i],b=rib[i+1],q=(r,y)=>(r[2]+(r[1]-r[2])*Math.min(1,(y+1)/2.4))*W*(1-Math.max(0,y-1.6)*.045)+o*Math.min(1,r[1]*8),Y=(r,y)=>y+(y>0?sheer(r[0]):0);for(const s of[-1,1])m.quad([s*q(a,y0),Y(a,y0),a[0]*Z],[s*q(a,y1),Y(a,y1),a[0]*Z],[s*q(b,y1),Y(b,y1),b[0]*Z],[s*q(b,y0),Y(b,y0),b[0]*Z],c)}const e=rib[0],q=y=>e[1]*W+o*.5;m.quad([-q(y0),y0+(y0>0?.55:0),-Z-.05],[q(y0),y0+(y0>0?.55:0),-Z-.05],[q(y1),y1+.55,-Z-.05],[-q(y1),y1+.55,-Z-.05],y0>.3?[.62,.52,.34]:c)};
+  band(-1,.45,[.12,.09,.08]);for(let d=0;d<dk;d++){const y=.45+d*1.05;band(y,y+.62,L.s,.03);band(y+.62,y+1.05,na==='s'&&dk===4?[.92,.90,.84]:BLK);
+    for(const s of[-1,1])for(let i=0;i<9;i++){const z=(-.72+i*.165)*Z,x=W*(1-Math.max(0,y+.3-1.6)*.045)*(i>7?.86:1);m.box(s*(x+.07),y+.1+sheer(z/Z),z,.3,.4,.42,L.p)}}
+  band(.45+dk*1.05,top+.35,BLK);
+  for(let i=0;i<rib.length-1;i++){const a=rib[i],b=rib[i+1],y=top-.25;m.quad([-a[1]*W*.96,y+sheer(a[0]),a[0]*Z],[a[1]*W*.96,y+sheer(a[0]),a[0]*Z],[b[1]*W*.96,y+sheer(b[0]),b[0]*Z],[-b[1]*W*.96,y+sheer(b[0]),b[0]*Z],DECK)}
+  for(let d=0;d<Math.max(1,dk-1);d++)for(let i=0;i<4;i++)m.box((i-1.5)*.75*k,1.2+d*1.05,-Z-.12,.45,.55,.12,[.95,.82,.45]);
+  // 뱃머리 앞으로 뻗은 돛대
+  m.quad([-.12,top+.3,Z*.9],[.12,top+.3,Z*.9],[.05,top+2.2,Z*1.42],[-.05,top+2.2,Z*1.42],WOOD);m.quad([0,top+.2,Z*.9],[0,top+.5,Z*.9],[0,top+2.3,Z*1.42],[0,top+2.1,Z*1.42],WOOD);
+  const mast=(i,z,h,w)=>{m.box(0,top-1,z,.42*k,h*.62+1,.42*k,g(WOOD,i));m.box(0,top+h*.6,z,.24*k,h*.42,.24*k,g(WOOD,i));
+    const S=[[.10,.37,1],[.40,.68,.86],[.71,.90,.62]];S.forEach(([a,b,q],j)=>{const y0=top+h*a,y1=top+h*b,w0=w*q*1.06,w1=w*q*.86,n=4,c=[SAIL[0]-(j&1)*.02,SAIL[1]-(j&1)*.02,SAIL[2]-(j&1)*.03];if(i===1&&j===0)return;
+      for(let r=0;r<2;r++)for(let t=0;t<n;t++){const P=(u,v)=>{const ww=w0+(w1-w0)*v;return[(u-.5)*ww,y0+(y1-y0)*v,z+.35+Math.sin(u*Math.PI)*Math.sin((v*.75+.12)*Math.PI)*1.05*k*q]};m.quad(P(t/n,r/2),P((t+1)/n,r/2),P((t+1)/n,(r+1)/2),P(t/n,(r+1)/2),g(c,i))}
+      m.box(0,y1,z+.2,w1*1.12,.16,.16,g(WOOD,i))})};
+  mast(1,-5.2*k,12.5*k,6*k);mast(2,5.2*k,14.5*k,8*k);mast(3,0,16.5*k,8.8*k);
+  // 뒤쪽 세로돛과 앞쪽 세모돛
+  m.quad([0,top+1.4,-5.4*k],[0,top+6.2*k,-5.4*k],[0,top+7.2*k,-9.6*k],[0,top+1.7,-10*k],g(SAIL,1));
+  m.tri([0,top+2.2,Z*1.38],[0,top+9*k,5.6*k],[0,top+1.6,6.2*k],g([.88,.84,.73],2));
+  // 깃발
+  const fz=-Z-.4,fy=top+1.6,F=(a,b,y0,y1,c)=>{m.quad([0,fy+y0,fz-a],[0,fy+y1,fz-a],[0,fy+y1,fz-b],[0,fy+y0,fz-b],g(c,4))};m.box(0,top,-Z-.2,.14,4.6,.14,WOOD);
+  if(na==='b'){F(0,3.4,.6,3,[.95,.95,.93]);m.box(0,fy+1.6,fz-1.7,.06,.4,3.4,g([.78,.1,.12],4));m.box(0,fy+.6,fz-1.7,.06,2.4,.4,g([.78,.1,.12],4));m.box(0,fy+2,fz-.7,.08,1,1.4,g([.12,.2,.46],4))}
+  else if(na==='f'){F(0,1.15,.6,3,[.10,.20,.55]);F(1.15,2.3,.6,3,[.95,.95,.93]);F(2.3,3.45,.6,3,[.80,.12,.14])}
+  else{F(0,3.4,.6,1.2,[.78,.1,.1]);F(0,3.4,1.2,2.4,[.93,.75,.16]);F(0,3.4,2.4,3,[.78,.1,.1])}
+  return m.v}
+const TYPES=[['b',1],['b',2],['b',3],['f',2],['s',2],['s',3],['s',4]],typeOf=s=>TYPES.findIndex(([n,d])=>n===(s.al?s.na:'b')&&d===s.dk);
+// 동쪽 멀리 스페인 해안
+function isles(){const m=new Mesh(),D=62,col=h=>h<2?[.72,.65,.48]:h<16?[.50,.50,.33]:[.42,.44,.31];
+  for(let x=-2500;x<-1000;x+=D)for(let z=-2200;z<2200;z+=D){const H=[height(x,z),height(x+D,z),height(x+D,z+D),height(x,z+D)];if(Math.max(...H)<-3)continue;const p=[[x,H[0],z],[x+D,H[1],z],[x+D,H[2],z+D],[x,H[3],z+D]];m.tri(p[0],p[2],p[1],col((H[0]+H[1]+H[2])/3));m.tri(p[0],p[3],p[2],col((H[0]+H[2]+H[3])/3))}
+  return m.v}
+let P,meshes,wat,part,skyV,ready=false;
+function vao(data,inst){const v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12)}
+  const o={v,n:data.length/9};if(inst){o.ib=gl.createBuffer();o.id=new Float32Array(80*8);gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);gl.bufferData(gl.ARRAY_BUFFER,o.id.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<2;i++){gl.enableVertexAttribArray(3+i);gl.vertexAttribPointer(3+i,4,gl.FLOAT,false,32,i*16);gl.vertexAttribDivisor(3+i,1)}}return o}
+const PMAX=7000,pd=new Float32Array(PMAX*8);
+function initGL(){
+  P={
+  sky:prog(`uniform mat4 iVP;out vec3 d;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vec4 a=iVP*vec4(p,1,1);d=a.xyz/a.w-eye;gl_Position=vec4(p,.9999,1);}`,
+  `in vec3 d;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  void main(){vec3 v=normalize(d);vec3 c=skyc(v);if(v.y>0.){vec2 p=v.xz/(v.y+.12)*1.5+T*.006;float f=n(p)*.5+n(p*2.1)*.27+n(p*4.3)*.15+n(p*8.7)*.08;f=smoothstep(.5,.82,f)*smoothstep(.01,.16,v.y);c=mix(c,LIT*vec3(1.,.90,.78)+vec3(.2,.1,0.)*pow(max(dot(v,SUN),0.),6.),f*.62);}
+  float s=dot(v,SUN);c+=vec3(1.,.9,.7)*smoothstep(.9991,.9996,s)*(1.-W);o=vec4(c,1);}`),
+  ship:prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec4 a;layout(location=4)in vec4 b;uniform float M;out vec3 w,N,C;out float dm,fl;
+  void main(){float sk=a.w,sg=fract(b.z)>.5?1.:-1.;float r=sin(T*1.15+b.z)*.045+sk*.95*sg,q=sin(T*.9+b.z*2.)*.02-sk*.42;vec3 v=p,k=n,cc=c;float id=floor(cc.r*.5+.001);cc.r-=id*2.;float mf=mod(b.x,10.);if(id>3.5){if(b.x>9.5)v=vec3(0.);else v.x+=sin(T*4.+p.z*1.6+b.z)*.16;}else if(id>.5){float z0=id<1.5?-5.:id<2.5?5.:0.,g=b.y+sin(T*.6+b.z)*.02,f=clamp(mf-id+1.,0.,1.);mat2 S=mat2(cos(g),-sin(g),sin(g),cos(g));v.z-=z0;v.xz=S*v.xz;k.xz=S*k.xz;f=f*f*1.72;cc*=1.-.24*f;mat2 G=mat2(cos(f),-sin(f),sin(f),cos(f));v.y-=2.6;v.xy=G*v.xy;k.xy=G*k.xy;v.y+=2.6;v.z+=z0;}
+  mat2 R=mat2(cos(r),sin(r),-sin(r),cos(r)),Q=mat2(cos(q),sin(q),-sin(q),cos(q)),Y=mat2(cos(a.z),-sin(a.z),sin(a.z),cos(a.z));
+  v.xy=R*v.xy;k.xy=R*k.xy;v.yz=Q*v.yz;k.yz=Q*k.yz;v.xz=Y*v.xz;k.xz=Y*k.xz;v+=vec3(a.x,wave(a.xy)-sk*13.,a.y);v.y*=M;k.y*=M;w=v;N=k;C=cc;dm=b.x;fl=b.y;gl_Position=VP*vec4(v,1);}`,
+  `in vec3 w,N,C;in float dm,fl;uniform float M;out vec4 o;void main(){if(M<0.&&w.y>.2)discard;vec3 n=normalize(N),V=normalize(eye-w);if(dot(n,V)<0.)n=-n;vec3 s=SUN;s.y*=M;
+  float d=max(dot(n,s),0.),t=pow(max(dot(-V,SUN),0.),3.);vec3 c=mix(C,vec3(.07,.055,.05),dm*0.);vec3 L=vec3(.40,.47,.54)*(.72+.38*n.y*M)+mix(vec3(1.25,.88,.56),vec3(1.02,.95,.82),smoothstep(.5,1.,D))*d+vec3(.5,.28,.12)*t*.35;
+  c=c*L*LIT*.92;c=fog(c,w);o=vec4(M<0.?c*.62:c,1);}`),
+  land:prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;out vec3 w,N,C;void main(){w=p;N=n;C=c;gl_Position=VP*vec4(p,1);}`,
+  `in vec3 w,N,C;out vec4 o;void main(){vec3 n=normalize(N);if(n.y<0.)n=-n;float d=max(dot(n,SUN),0.);o=vec4(fog(C*LIT*(vec3(.42,.5,.56)+vec3(1.15,.9,.66)*d),w),1);}`),
+  water:prog(`layout(location=0)in vec2 p;uniform vec2 C;out vec3 w;void main(){vec2 q=p*(.12+.88*dot(p,p)*.5)*2300.;q+=C;w=vec3(q.x,wave(q),q.y);gl_Position=VP*vec4(w,1);}`,
+  `in vec3 w;out vec4 o;void main(){vec2 p=w.xz;vec3 V=eye-w;float l=length(V);V/=l;float k=1./(1.+l*.0042);
+  vec2 g=vec2(cos(p.x*.05+T*.9)*.028+cos(p.y*.065-T*.75+p.x*.02)*.01,cos(p.y*.065-T*.75+p.x*.02)*.033);
+  for(int i=0;i<6;i++){float f=.16*pow(1.62,float(i)),a=float(i)*2.4+.6;vec2 d=vec2(cos(a),sin(a));float ph=dot(p,d)*f+T*(1.1+float(i)*.35)+sin(dot(p,d.yx)*f*.43+float(i)*1.7)*1.3;g+=d*cos(ph)*.052*k;}
+  vec3 n=normalize(vec3(-g.x,1.,-g.y));float F=.03+.97*pow(1.-max(dot(n,V),0.),5.);vec3 R=reflect(-V,n);R.y=abs(R.y);
+  vec3 deep=mix(vec3(.035,.20,.235),vec3(.07,.33,.34),clamp(.5+w.y*.35,0.,1.));deep+=vec3(.05,.10,.07)*pow(max(dot(-V,SUN),0.),4.);
+  deep*=1.-.45*W;vec3 c=mix(deep,skyc(R),F);c+=vec3(1.,.76,.45)*pow(max(dot(R,SUN),0.),420.)*2.2*(1.-W);c+=vec3(1.,.7,.4)*pow(max(dot(R,SUN),0.),40.)*.16*(1.-W);
+  c=fog(c,w);o=vec4(c,mix(.74,1.,smoothstep(120.,900.,l)));}`),
+  part:prog(`layout(location=0)in vec4 p;layout(location=1)in vec4 c;uniform float H;out vec4 k;void main(){k=c;gl_Position=VP*vec4(p.xyz,1);gl_PointSize=clamp(p.w*H/gl_Position.w,1.,420.);}`,
+  `in vec4 k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float f=1.-r;f*=f;o=k*f;}`)};
+  meshes=TYPES.map(([n,k])=>vao(shipM(n,k),true));meshes.land=vao(isles());
+  const N=190,g=[],ix=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)g.push(i/N*2-1,j/N*2-1);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;ix.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
+  wat={v:gl.createVertexArray(),n:ix.length};gl.bindVertexArray(wat.v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),gl.STATIC_DRAW);
+  part={v:gl.createVertexArray(),b:gl.createBuffer()};gl.bindVertexArray(part.v);gl.bindBuffer(gl.ARRAY_BUFFER,part.b);gl.bufferData(gl.ARRAY_BUFFER,pd.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)}
+  skyV=gl.createVertexArray();gl.bindVertexArray(null);ready=true;
+}
+
+// ---------- 연기, 불, 물보라 ----------
+let parts=[];const rnd=(a,b)=>a+Math.random()*(b-a);
+// add=1이면 빛처럼 더해진다
+function puff(x,y,z,vx,vy,vz,life,s0,s1,r,g,b,a,add,grav){if(parts.length<PMAX-300)parts.push({x,y,z,vx,vy,vz,l:0,life,s0,s1,r,g,b,a,add:add||0,grav:grav||0})}
+let smokeOn=true;
+function events(){
+  for(const e of sim.ev){const{x,z}=e;
+    if(e.k==='fire'){const c=Math.cos(e.h),d=-Math.sin(e.h),fx=Math.sin(e.h),fz=Math.cos(e.h),n=e.big?3:e.far?3:4;
+      for(let i=0;i<n;i++){const q=rnd(-6,6),y=rnd(1.2,1+e.dk),X=x+fx*q+c*e.side*2.8,Z=z+fz*q+d*e.side*2.8,v=rnd(5,9);
+        puff(X,y,Z,c*e.side*v,.2,d*e.side*v,.22,3.4,1.2,1,.72,.32,.95,1);
+        if(smokeOn)for(let j=0;j<2;j++)puff(X+c*e.side*(2+j*2),y+j,Z+d*e.side*(2+j*2),c*e.side*v*rnd(.5,1.3),rnd(.3,1),d*e.side*v*rnd(.5,1.3),rnd(6,12),3.5,rnd(14,23),.88,.87,.84,.58)}
+      if(e.far)for(let i=0;i<2;i++){const X=e.tx+rnd(-9,9),Z=e.tz+rnd(-9,9);for(let j=0;j<4;j++)puff(X,.5,Z,rnd(-1,1),rnd(7,12),rnd(-1,1),rnd(.8,1.2),1.1,2.4,.93,.97,.98,.7,0,17)}
+      else if(Math.random()<.5)for(let j=0;j<5;j++)puff(e.tx,3,e.tz,rnd(-6,6),rnd(3,9),rnd(-6,6),rnd(.6,1.1),.6,.35,.34,.22,.13,1,0,17);
+      const f=Math.hypot(x-cam.tx,z-cam.tz)+cam.dist;boom(.13*Math.min(1,260/f))}
+    else if(e.k==='blast'){for(let i=0;i<26;i++)puff(x+rnd(-5,5),rnd(1,8),z+rnd(-5,5),rnd(-16,16),rnd(8,34),rnd(-16,16),rnd(1.2,3.2),13,34,1,.58,.2,.95,1);for(let i=0;i<40;i++)puff(x,3,z,rnd(-20,20),rnd(12,34),rnd(-20,20),rnd(1.4,3),1.1,.6,.2,.13,.09,1,0,17);for(let i=0;i<26;i++)puff(x+rnd(-8,8),rnd(2,14),z+rnd(-8,8),rnd(-4,4),rnd(2,9),rnd(-4,4),rnd(9,15),12,rnd(34,60),.40,.37,.35,.8);boom(.6)}}
+  sim.ev.length=0}
+function emit(dt){for(const a of[sim.A,sim.B])for(const s of a){if(s.dead||s.gone)continue;
+    if(s.v>2&&Math.random()<dt*s.v*.3){const c=Math.sin(s.h),d=Math.cos(s.h),q=rnd(-2,2);puff(s.x-c*7+d*q,.5,s.z-d*7-c*q,0,0,0,rnd(1.6,3),1.2,4.4,.88,.94,.93,.3)}
+    if(s.burn>.02){const p=()=>[rnd(-7,7)];if(Math.random()<dt*29*s.burn){const q=p()[0];puff(s.x+Math.sin(s.h)*q,rnd(3,8),s.z+Math.cos(s.h)*q,0,rnd(3,8),0,rnd(.8,1.6),9,3,1,.55,.18,.95,1)}if(Math.random()<dt*11*s.burn){const q=p()[0];puff(s.x+Math.sin(s.h)*q,7,s.z+Math.cos(s.h)*q,0,rnd(4,7),0,rnd(6,10),6,28,.30,.28,.27,.7)}}}
+  if(sim.ach.dead&&sim.t<END&&Math.random()<dt*9)puff(sim.ach.x+rnd(-7,7),1,sim.ach.z+rnd(-7,7),0,2,0,rnd(5,8),6,24,.36,.34,.33,.55)}
+function drawParts(dt){let n=0,w=0;const put=(x,y,z,s,r,g,b,a,add)=>{const o=n++*8;pd[o]=x;pd[o+1]=y;pd[o+2]=z;pd[o+3]=s;pd[o+4]=r*a;pd[o+5]=g*a;pd[o+6]=b*a;pd[o+7]=add?0:a};
+  for(const p of parts){p.l+=dt;if(p.l>=p.life)continue;const drag=Math.max(0,1-dt*(p.grav?.3:1.5));p.vx*=drag;p.vz*=drag;p.vy=p.vy*(p.grav?1:Math.max(0,1-dt*.5))-p.grav*dt;p.x+=p.vx*dt-(p.grav?0:dt*2.2);p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.2&&p.grav)continue;parts[w++]=p;
+    const q=p.l/p.life;put(p.x,p.y,p.z,p.s0+(p.s1-p.s0)*Math.sqrt(q),p.r,p.g,p.b,p.a*(1-q)*Math.min(1,q*12+.35),p.add)}
+  parts.length=w;
+  const near=cam.dist<130?0:Math.min(1,(cam.dist-130)/200),GS=22+cam.dist*.012;if(near)for(const a of[sim.A,sim.B])for(const s of a){if(s.gone||s.dead||s.dk===1)continue;if(s.struck)put(s.x,1,s.z,GS,.9,.9,.86,.24*near,0);else if(s.al)put(s.x,1,s.z,GS,.98,.30,.12,.40*near,0);else put(s.x,1,s.z,GS,.18,.62,.98,.44*near,0)}
+  // 바람 화살표: 서쪽에서 동쪽으로 흐르는 점
+  if(windOn)for(let r=0;r<7;r++){const z=-420+r*140;for(let i=0;i<9;i++){const u=((i*5+clockT*26+r*37)%330),x=250-u-(i*5%330)*0,a=Math.sin(u/330*Math.PI)*.85;put(250-(clockT*26+r*47)%420-i*5,20,z,3.4+(i===0?2.6:0),.95,.98,1,(1-i/9)*.8*(1-Math.abs(((clockT*26+r*47)%420)/210-1)),0)}}
+  // 넬슨의 계획선: 두 줄이 뚫으려던 곳
+  if(planOn){const line=(x0,z0,x1,z1,c)=>{const L=Math.hypot(x1-x0,z1-z0),n=L/9|0;for(let i=0;i<=n;i++){const k=i/n;put(x0+(x1-x0)*k,4,z0+(z1-z0)*k,4.4,...c,.95,0)}const a=Math.atan2(x0-x1,z0-z1);for(const s of[-.5,.5])for(let i=1;i<4;i++)put(x1+Math.sin(a+s)*i*7,4,z1+Math.cos(a+s)*i*7,4.4,...c,.95,0)};line(330,192,-60,122,[1,.86,.3]);line(250,-34,-60,-104,[1,.86,.3]);const e=(z0,z1)=>{for(let z=z0;z<=z1;z+=10)put(LX(z)+34,3,z,3.6,1,.86,.3,.8,0)};e(-440,-118)}
+  if(sim.t>=139&&sim.t<END)put(sim.vic.x,3,sim.vic.z,30,1,.82,.3,.34+.1*Math.sin(clockT*3),0);
+  return n}
+
+// ---------- 소리 ----------
+let ac=null,nb=null,lastB=0,sound=false;
+function boom(v){if(!sound||!ac)return;const t=ac.currentTime;if(t-lastB<.05)return;lastB=t;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.playbackRate.value=rnd(.5,.9);f.type='lowpass';f.frequency.setValueAtTime(rnd(420,800),t);f.frequency.exponentialRampToValueAtTime(60,t+.8);g.gain.setValueAtTime(v*2.2,t);g.gain.exponentialRampToValueAtTime(.001,t+1);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+1)}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'소리 끄기':'소리 켜기';$('snd').classList.toggle('on',sound);if(sound&&!ac){ac=new AudioContext();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac&&sound)ac.resume()};
+
+
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function inv(m){const r=[],s=[];for(let i=0;i<4;i++){r.push([m[i],m[4+i],m[8+i],m[12+i]].map(Number));s.push([0,1,2,3].map(j=>+(i===j)))}
+  for(let c=0;c<4;c++){let p=c;for(let i=c;i<4;i++)if(Math.abs(r[i][c])>Math.abs(r[p][c]))p=i;[r[c],r[p]]=[r[p],r[c]];[s[c],s[p]]=[s[p],s[c]];const d=r[c][c];for(let j=0;j<4;j++){r[c][j]/=d;s[c][j]/=d}for(let i=0;i<4;i++)if(i!==c){const f=r[i][c];for(let j=0;j<4;j++){r[i][j]-=f*r[c][j];s[i][j]-=f*s[c][j]}}}
+  const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[j*4+i]=s[i][j];return o}
+
+// ---------- 설명 ----------
+const G=['기록','연구자 풀이','우리 가정'];
+const TEXT=[
+['1. 새벽의 두 함대','1805년 10월 21일, 스페인 트라팔가르곶 앞바다입니다. 서쪽에 영국의 큰 배 27척, 동쪽에 프랑스와 스페인의 큰 배 33척이 있습니다. 바람은 약하고 너울은 큽니다. 넬슨은 줄을 반듯하게 맞추지 않기로 미리 정해 두었습니다. 오던 차례 그대로 싸우러 갑니다.',[[0,'영국 27척, 프랑스 18척, 스페인 15척 (콜링우드)'],[0,'항해하던 차례를 그대로 싸우는 차례로 삼는다 (넬슨의 작전 메모)'],[2,'배 사이의 간격과 두 함대의 거리']]],
+['2. 돌아선 줄','프랑스의 빌뇌브 제독이 카디스 쪽, 곧 북쪽으로 돌아서라고 명령합니다. 바람이 약해 배들이 제자리를 잡지 못합니다. 긴 줄이 초승달처럼 휩니다. 영국은 두 줄이 됩니다. 북쪽 줄은 넬슨의 빅토리가, 남쪽 줄은 콜링우드의 로열 소버린이 이끕니다.',[[0,'연합 함대의 줄은 북쪽을 보고 초승달처럼 휘어 있었다 (콜링우드)'],[1,'바람이 약하고 배를 다루기 어려워 휘었다'],[1,'모두 함께 돌았다고 봄. 차례로 돌았다는 기록도 있다']]],
+['3. 쏘지 못하는 시간','대포는 배의 옆에 있습니다. 적을 향해 곧장 가는 배는 거의 쏘지 못합니다. 반대로 적은 옆을 보이고 있어 마음껏 쏩니다. 맨 앞의 배들은 느린 바람을 타고 포를 맞으며 나아갑니다. “넬슨의 눈”으로 보면 앞에 적의 옆모습만 가득합니다.',[[0,'빅토리는 쏘기 전에 약 20명이 죽고 30명이 다쳤다 (군의관 비티)'],[0,'서쪽에서 약한 바람이 불고 너울이 컸다 (콜링우드, 비티)'],[2,'다가가는 데 걸린 시간. 실제는 훨씬 길었다']]],
+['4. 먼저 끊은 콜링우드','정오 무렵, 로열 소버린이 산타아나의 뒤를 지나 줄을 뚫습니다. 뒤따르는 배가 올 때까지 여러 적과 싸웁니다. 이어서 남쪽 줄의 배들이 하나씩 들어와 연합 함대의 뒤쪽에 달라붙습니다.',[[0,'산타아나 가까이에서 줄을 뚫었다 (콜링우드)'],[0,'콜링우드는 뒤에서 열두 번째 배쯤을 뚫기로 되어 있었다 (넬슨의 작전 메모)'],[2,'어느 영국 배가 어느 배 옆에 붙었는지']]],
+['5. 빅토리가 끊다','빅토리가 빌뇌브의 기함 뷔상토르의 뒤를 스치며 포를 쏩니다. 배의 뒤에는 두꺼운 벽이 없어 포탄이 배 안을 끝까지 훑습니다. 그러고는 르두타블과 옆구리를 맞댑니다. 넬슨의 줄도 뒤이어 들어옵니다.',[[1,'뷔상토르의 뒤를 지나며 쏘고 르두타블과 맞붙었다'],[0,'빅토리와 르두타블이 맞붙었다 (비티, 뤼카)'],[2,'두 줄이 뚫은 때 사이의 간격']]],
+['6. 붙어 버린 네 척','빅토리, 르두타블, 테메레르, 푸괴가 나란히 붙습니다. 르두타블의 병사들이 돛대 위에서 총을 쏩니다. 넬슨이 총에 맞아 쓰러지고 약 세 시간 뒤 숨집니다. 그래도 싸움은 이어집니다. 함장들은 할 일을 이미 알고 있었습니다.',[[0,'네 척이 나란히 붙었다 (비티, 뤼카)'],[0,'르두타블의 돛대에서 쏜 총에 맞았다. 넬슨을 노렸는지는 확실하지 않다 (비티)'],[0,'신호가 보이지 않으면 적의 배 옆에 붙으면 된다 (넬슨의 작전 메모)']]],
+['7. 돌아오지 못한 앞쪽','앞쪽의 배들은 북쪽을 본 채 싸움에서 멀어져 있습니다. 바람이 약해 뱃머리가 좀처럼 돌지 않습니다. 겨우 돌아섰을 때는 가운데와 뒤의 여러 배가 이미 항복한 뒤입니다. “뒤마누아르의 눈”으로도 보세요.',[[0,'앞쪽 배들이 뒤늦게 돌아섰다. 다섯 척 가운데 한 척은 붙잡히고 나머지는 떠났다 (콜링우드)'],[1,'보트로 뱃머리를 끌어 돌렸다는 설명과, 싸움을 피했다는 비난이 맞선다'],[2,'배마다의 자세한 길']]],
+['8. 폭풍 앞의 바다','프랑스 배 아실이 불타 폭발합니다. 그라비나는 남은 배를 모아 카디스로 갑니다. 연합 함대는 18척을 잃고 영국은 한 척도 잃지 않았습니다. 그러나 다음 날부터 폭풍이 닥칩니다. 붙잡은 17척 가운데 영국까지 간 배는 4척뿐입니다. 전쟁도 끝나지 않았습니다. 여섯 주 뒤 나폴레옹은 아우스터리츠에서 이깁니다.',[[0,'그라비나가 남은 배와 카디스로 갔고, 다음 날부터 강한 바람이 불었다 (콜링우드)'],[1,'붙잡힘 17척, 불탐 1척, 빠져나감 15척. 기록에 따라 붙잡힌 배는 20척까지 다르다'],[1,'나폴레옹은 8월에 이미 침공군을 독일로 돌렸다. 이 전투가 침공을 막은 것은 아니다']]]];
+let cur=-1;const stage=()=>{let i=0;while(i<7&&sim.t>=ST[i+1])i++;return i};
+function setText(i){cur=i;const x=TEXT[i];$('h').textContent=x[0];$('tx').textContent=x[1];$('ev').innerHTML=x[2].map(([g,s])=>`<li><b class="g${g}">${G[g]}</b><span>${s}</span></li>`).join('');$('side').scrollTop=0;[...$('steps').children].forEach((b,k)=>b.classList.toggle('on',k===i))}
+TEXT.forEach((x,i)=>{const b=document.createElement('button');b.dataset.n=i+1;b.innerHTML='<i></i>'+x[0];b.title=x[0];b.onclick=()=>goTo(i);$('steps').append(b)});
+const SIG=[[62,67,'“영국은 모두가 의무를 다하기를 기대한다”'],[79,83,'로열 소버린이 줄을 뚫음'],[103,107,'빅토리가 줄을 뚫음'],[139,144,'넬슨이 총에 맞음'],[199,203,'아실이 폭발함']];
+// ---------- 카메라 ----------
+const cam={yaw:0,pitch:.75,dist:820,tx:250,tz:20};let free=false,topV=false;const want={yaw:0,pitch:.75,dist:1050};
+const VIEW=[[335,-10,860,.46,.58],[130,20,760,.62,.5],[95,60,430,.40,.95],[30,-90,330,.52,.8],[22,120,190,.46,.72],[4,106,96,.5,.5],[40,215,430,.5,2.5],[30,-120,860,.46,.7]];
+const ptr=new Map();let pinch=0;const pan=(dx,dy)=>{const k=want.dist*.0014,c=Math.cos(want.yaw),s=Math.sin(want.yaw);want.tx=clamp(want.tx+(dx*c-dy*s)*k,-260,520);want.tz=clamp(want.tz+(dx*s+dy*c)*k,-460,460)};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;free=true;
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)want.dist=clamp(want.dist*pinch/d,28,1500);pinch=d;pan(dx/2,dy/2)}else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{want.yaw+=dx*.006;want.pitch=clamp(want.pitch+dy*.005,.09,1.5)}};
+cv.addEventListener('wheel',e=>{e.preventDefault();free=true;want.dist=clamp(want.dist*Math.exp(e.deltaY*.001),28,1500)},{passive:false});
+function light(){const t=sim.t,D=.46+.54*ss(2,52,t),k=clamp(t/200,0,1);return{D,W:ss(170,206,t),S:nrm([mixv(-.95,.55,k),mixv(.20,.62,Math.sin(Math.min(1,k*1.15)*Math.PI*.6)),-.42])}}
+let windOn=false,planOn=false;
+function aim(){if(free)return[want.tx,want.tz];const r=stageAim();want.tx=r[0];want.tz=r[1];return r}
+function stageAim(){const i=stage(),v=VIEW[i];if(!free&&eyeOf){const n=eyeOf==='n',g=n?sim.vic:sim.dum;Object.assign(want,n?{dist:36,pitch:.34,yaw:-g.h+.22}:{dist:58,pitch:.26,yaw:Math.PI+.22});return n?[g.x+Math.sin(g.h)*12,g.z+Math.cos(g.h)*12]:[g.x,g.z-16]}
+  if(!free){want.dist=topV?Math.max(640,v[2]*1.15):v[2];want.pitch=topV?1.5:v[3];want.yaw=topV?0:v[4]}return[v[0],v[1]]}
+const labels=[];function label(t,f,c){const e=document.createElement('div');e.className='lb '+(c||'');e.textContent=t;$('labels').append(e);labels.push([e,f])}
+const on=(n,a,b,c,t)=>{const s=[...sim.A,...sim.B].find(q=>q.n===n);label(t||n,()=>{const S=(s.al?sim.A:sim.B)[(s.al?sim.A:sim.B).findIndex(q=>q.n===n)];return sim.t>=a&&sim.t<b&&!S.gone&&!S.dead&&!(eyeOf==='n'&&n==='빅토리')&&!(eyeOf==='d'&&n==='포르미다블')&&[S.x,S.dk*1.2+20+({'빅토리':9,'산티시마 트리니다드':6,'푸괴':-3,'테메레르':3,'산타아나':7}[n]||0),S.z]},c)};
+on('빅토리',46,139,'g','빅토리 (넬슨)');on('빅토리',139,999,'k','빅토리 (넬슨이 쓰러짐)');on('로열 소버린',46,999,'g','로열 소버린 (콜링우드)');on('테메레르',108,170,'g');on('르두타블',98,176,'r');on('푸괴',118,170,'r');on('뷔상토르',62,176,'r','뷔상토르 (빌뇌브)');on('산타아나',62,154,'r','산타아나');on('산티시마 트리니다드',62,128,'r');on('포르미다블',62,212,'r','포르미다블 (뒤마누아르)');on('앵트레피드',164,190,'r');on('산아구스틴',164,180,'r');on('프린시페 데 아스투리아스',62,212,'r','프린시페 데 아스투리아스 (그라비나)');on('아실',160,199,'k','불타는 아실');on('아프리카',62,112,'g');
+label('영국 함대',()=>sim.t<46&&[sim.t<22?470:400,26,80],'g');label('프랑스와 스페인 함대',()=>sim.t<62&&[30,26,-60],'r');label('카디스 쪽',()=>[-120,12,900],'p');label('트라팔가르곶 쪽',()=>[-1230,60,-120],'p');label('폭발한 자리',()=>sim.ach.dead&&[sim.ach.x,14,sim.ach.z],'k');
+label('바람',()=>windOn&&[215,34,0]);label('넬슨이 뚫으려던 곳',()=>planOn&&[150,16,160],'k');label('뒤에서 열두 번째 배쯤',()=>planOn&&[120,16,-72],'k');label('먼저 무너뜨릴 뒤쪽',()=>planOn&&[LX(-300)+44,14,-300],'k');
+function draw(rdt,sdt){
+  const pr=Math.min(devicePixelRatio||1,1.5),W=Math.max(1,innerWidth*pr|0),H=Math.max(1,innerHeight*pr|0);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const[gx,gz]=aim(),e=1-Math.exp(-rdt*2.6);for(const k of['yaw','pitch','dist'])cam[k]+=(want[k]-cam[k])*e;cam.tx+=(gx-cam.tx)*e;cam.tz+=(gz-cam.tz)*e;
+  const asp=W/H,ds=cam.dist*(asp<1.2?1.2/Math.max(.55,asp):1),cp=Math.cos(cam.pitch),eye=[cam.tx+Math.sin(cam.yaw)*cp*ds,Math.max(Math.sin(cam.pitch)*ds+6,height(cam.tx+Math.sin(cam.yaw)*cp*ds,cam.tz-Math.cos(cam.yaw)*cp*ds)+9),cam.tz-Math.cos(cam.yaw)*cp*ds];
+  const f=1/Math.tan(.42),n=2,F=5200,PR=new Float32Array([f/asp,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]);
+  const z=nrm([eye[0]-cam.tx,eye[1]-4,eye[2]-cam.tz]),x=nrm(crs([0,1,0],z)),y=crs(z,x),V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt3(x,eye),-dt3(y,eye),-dt3(z,eye),1]),VP=mul(PR,V);
+  const LG=light();
+  const use=p=>{gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.VP,false,VP);gl.uniform3fv(p.u.eye,eye);gl.uniform1f(p.u.T,clockT);gl.uniform3fv(p.u.SUN,LG.S);gl.uniform1f(p.u.D,LG.D);gl.uniform1f(p.u.W,LG.W)};
+  gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(.6,.7,.72,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.depthMask(false);use(P.sky);gl.uniformMatrix4fv(P.sky.u.iVP,false,inv(VP));gl.bindVertexArray(skyV);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
+  use(P.land);gl.bindVertexArray(meshes.land.v);gl.drawArrays(gl.TRIANGLES,0,meshes.land.n);
+  const put=(m,i,x,y,h,sk,dm,sl,sd,sz)=>{const o=i*8,D=m.id;D[o]=x;D[o+1]=y;D[o+2]=h;D[o+3]=sk;D[o+4]=dm;D[o+5]=sl;D[o+6]=sd;D[o+7]=sz};
+  // 돛은 바람(서쪽에서 옴)과 뱃머리 사이로 돌린다
+  for(const m of meshes)m.c=0;for(const a of[sim.A,sim.B])for(const s of a){if(s.gone||s.dead)continue;const m=meshes[typeOf(s)],w=wrap(-Math.PI/2-s.h);put(m,m.c++,s.x,s.z,s.h,0,s.mast+(s.struck?10:0),clamp(w*.5,-.72,.72),s.seed,1)}
+  for(const m of meshes){gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.id,0,Math.max(8,m.c*8))}
+  const ships=M=>{use(P.ship);gl.uniform1f(P.ship.u.M,M);for(const m of meshes)if(m.c){gl.bindVertexArray(m.v);gl.drawArraysInstanced(gl.TRIANGLES,0,m.n,m.c)}};
+  ships(-1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);use(P.water);gl.uniform2f(P.water.u.C,cam.tx,cam.tz+100);gl.bindVertexArray(wat.v);gl.drawElements(gl.TRIANGLES,wat.n,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);ships(1);
+  const np=drawParts(sdt);if(np){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);use(P.part);gl.uniform1f(P.part.u.H,H*f*.5);gl.bindVertexArray(part.v);gl.bindBuffer(gl.ARRAY_BUFFER,part.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,pd,0,np*8);gl.drawArrays(gl.POINTS,0,np);gl.depthMask(true)}
+  gl.bindVertexArray(null);
+  const sr=$('side').getBoundingClientRect();
+  const put_=[];for(const[el,fn]of labels){const p=fn();let ok=!!p;if(ok){let w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15],X=((VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w*.5+.5)*innerWidth,Y=(.5-(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w*.5)*innerHeight;ok=w>0&&X>20&&X<innerWidth-60&&Y>10&&Y<innerHeight-125&&!(X-40<sr.right&&Y<sr.bottom+10&&Y>sr.top-20);if(ok){const hw=(el._w??=el.textContent.length*6.6+4);for(let q=0;q<8;q++){const o=put_.find(o=>Math.abs(o[0]-X)<o[2]+hw&&Math.abs(o[1]-Y)<16);if(!o)break;Y=o[1]-17}put_.push([X,Y,hw])}if(ok)el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-100%)`}el.style.display=ok?'':'none'}
+}
+// ---------- 진행 ----------
+const DT=1/30;
+function rebuild(t){sim=new Sim();while(sim.t<t-1e-6)sim.step(DT);sim.ev.length=0;parts=[];cur=-1}
+function snap(){const[x,z]=aim();cam.tx=x;cam.tz=z;if(!free)Object.assign(cam,want)}
+function play(v){running=v;$('play').textContent=v?'멈추기':sim.over?'처음부터':'이어 보기'}
+function goTo(i){free=false;rebuild(ST[i]+.01);snap();play(true)}
+$('play').onclick=()=>{if(sim.over)goTo(0);else play(!running)};
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{speed=+b.dataset.s;for(const c of document.querySelectorAll('[data-s]'))c.classList.toggle('on',c===b)};
+for(const b of document.querySelectorAll('[data-e]'))b.onclick=()=>{eyeOf=b.dataset.e;free=false;if(eyeOf&&topV)$('view').click();for(const c of document.querySelectorAll('[data-e]'))c.classList.toggle('on',c===b)};
+$('smoke').onclick=()=>{smokeOn=!smokeOn;if(!smokeOn)parts=parts.filter(p=>p.add);$('smoke').classList.toggle('on',smokeOn)};
+$('wind').onclick=()=>{windOn=!windOn;$('wind').classList.toggle('on',windOn)};$('plan').onclick=()=>{planOn=!planOn;$('plan').classList.toggle('on',planOn)};
+$('view').onclick=()=>{topV=!topV;free=false;if(topV&&eyeOf)document.querySelector('[data-e=""]').click();$('view').textContent=topV?'비스듬히 보기':'위에서 보기'};
+$('info').onclick=()=>{$('dlg').showModal();$('dlg').scrollTop=0};$('dx').onclick=()=>$('dlg').close();
+window.study={goTo,rebuild,state:()=>({t:sim.t,stage:stage(),over:sim.over,eye:eyeOf,smoke:smokeOn,wind:windOn,plan:planOn,...sim.count()}),speed:n=>speed=n,snap};
+let last=performance.now(),acc=0,hudT=0;
+function frame(now){const r=Math.min(.12,(now-last)/1000);last=now;let sd=0;
+  if(running&&!sim.over){acc+=r*speed;while(acc>=DT&&!sim.over){sim.step(DT);acc-=DT;sd+=DT}emit(sd);events();if(sim.over)play(false)}
+  clockT+=r;draw(r,sd);
+  if((hudT-=r)<0){hudT=.1;const i=stage();if(i!==cur)setText(i);const c=sim.count();$('sj').textContent=c.g+'척';$('sk').textContent=c.p+'척';$('sb').textContent=c.cap+c.fire?c.cap+c.fire+'척':'없음';$('sc').textContent=c.away?c.away+'척':'없음';
+    [...$('steps').children].forEach((b,k)=>b.firstChild.style.width=clamp((sim.t-ST[k])/((ST[k+1]||END)-ST[k]),0,1)*100+'%');
+    const g=SIG.find(q=>sim.t>=q[0]&&sim.t<q[1]);$('sig').style.opacity=g?1:0;if(g)$('sig').textContent=g[2]}
+  requestAnimationFrame(frame)}
+if(gl){initGL();snap();setText(0);requestAnimationFrame(frame)}else{$('h').textContent='화면을 열 수 없습니다';$('tx').textContent='이 브라우저에서 3D 그리기(WebGL2)를 켜 주세요.'}
+
+/*공통 마우스*/(()=>{let on=false;addEventListener('pointerdown',e=>{on=e.target.id==='gl';if(on)getSelection().removeAllRanges()},true);addEventListener('contextmenu',e=>{if(on||!e.target.closest?.('#side,dialog'))e.preventDefault()},true);
+const touch=matchMedia('(pointer:coarse)').matches,help=document.createElement('div'),btn=document.createElement('button');help.id='help';help.setAttribute('role','note');help.innerHTML='<p>'+(touch?[['한 손가락','돌려 보기'],['두 손가락','옮기기'],['벌리기, 오므리기','가까이, 멀리']]:[['왼쪽 끌기','돌려 보기'],['오른쪽 끌기','옮기기'],['휠','가까이, 멀리']]).map(([a,b])=>'<span><b>'+a+'</b> '+b+'</span>').join(' ')+'</p> <button>닫기</button>';btn.id='how';btn.textContent='조작법';
+const show=v=>{help.hidden=!v;btn.classList.toggle('on',v);btn.setAttribute('aria-expanded',v)};document.getElementById('bar').append(help);document.getElementById('info').after(btn);help.querySelector('button').onclick=()=>show(false);btn.onclick=()=>show(help.hidden);show(true);
+let far=0,at=null;const gl=document.getElementById('gl');gl.addEventListener('pointerdown',e=>{at=[e.clientX,e.clientY];far=0});gl.addEventListener('pointermove',e=>{if(at)far=Math.max(far,Math.hypot(e.clientX-at[0],e.clientY-at[1]))});addEventListener('pointerup',()=>{if(at&&far>40)show(false);at=null});gl.addEventListener('wheel',()=>show(false),{passive:true})})();
+</script>
+</body>
+</html>
