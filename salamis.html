@@ -8,10 +8,10 @@
 <style>
 :root{--ink:#1b2326;--paper:#efe6d2;--red:#a8382b;--blue:#23566b;--ochre:#8a5a12;--line:rgba(27,35,38,.26)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#7f9ba0;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+html,body{margin:0;height:100%;overflow:hidden;background:#7f9ba0;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#gl:active{cursor:grabbing}
-.serif{font-family:Batang,"AppleMyungjo","Noto Serif KR",serif}
+.serif{font-family:inherit}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-offset:-3px}
 #side{position:fixed;left:16px;top:16px;width:350px;max-height:calc(100% - 150px);overflow:auto;background:var(--paper);box-shadow:0 6px 24px rgba(20,30,34,.3);padding:18px 20px}
@@ -37,7 +37,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-off
 #tools span{padding:10px 4px 10px 14px;font-size:13px;opacity:.75}
 #play{min-width:92px;background:var(--red);color:#fff;font-weight:700}
 .lb{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-size:13px;text-shadow:0 1px 3px #0b1a20,0 0 8px #0b1a20;white-space:nowrap}
-.lb.p{font-family:Batang,serif;font-size:17px}
+.lb.p{font-family:inherit;font-size:17px}
 dialog{border:0;background:var(--paper);color:var(--ink);padding:26px 30px;width:min(900px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(10,20,24,.5)}
 dialog::backdrop{background:rgba(12,24,30,.55)}
 dialog h2{margin:0 0 12px;font-size:26px}
