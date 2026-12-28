@@ -537,7 +537,7 @@ ico.append(mk('hr'),how,info);if(home){home.id='out';home.title='고르던 목�
 // 자료 창을 읽는 동안은 멈추고, 닫으면 보던 대로 이어 간다
 {const dl=Q('#dlg');let w=false;if(dl)new MutationObserver(()=>{if(dl.open){w=running;if(w)play(false)}else if(w){w=false;play(true)}}).observe(dl,{attributes:true,attributeFilter:['open']})}
 // 싸운 군대의 크기: 넓은 화면에서는 오른쪽 위 칸, 좁은 화면에서는 글 칸 끝
-{const[L,m]=[[["카르타고","약 5만 명"],["로마","약 8만 6천 명"]],"기록마다 다릅니다."],f=mk('div',{id:'frc'},mk('h2',{textContent:'싸운 군대의 크기'}),...L.map(([a,b])=>mk('div',{},mk('span',{textContent:a}),mk('b',{textContent:b}))),...(m?[mk('p',{textContent:m})]:[])),q=matchMedia('(max-width:820px)'),put=()=>Q(q.matches?'#side':'#score').append(f);q.addEventListener('change',put);put()}
+{const[L,m]=[[["카르타고","약 5만 명"],["로마","약 8만 6천 명"]],"로마군 가운데 1만 명은 진영에 남아 있었습니다. 수는 기록마다 다릅니다."],f=mk('div',{id:'frc'},mk('h2',{textContent:'싸운 군대의 크기'}),...L.map(([a,b])=>mk('div',{},mk('span',{textContent:a}),mk('b',{textContent:b}))),...(m?[mk('p',{textContent:m})]:[])),q=matchMedia('(max-width:820px)'),put=()=>Q(q.matches?'#side':'#score').append(f);q.addEventListener('change',put);put()}
 // 소리: 꺼져 있을 때 누르면 켜지고 크기 막대가 뜬다. 켜져 있을 때 누르면 막대만 열고 닫는다
 {const flip=snd.onclick;if(!flip)throw Error('소리 단추에 하는 일이 없음');const p=mk('div',{id:'pSnd'},mk('h4',{textContent:'소리 크기'})),off=mk('button',{type:'button',id:'sndOff',textContent:'소리 끄기'});
 const row=(k,n)=>{const r=mk('input',{type:'range',min:0,max:100,step:1,value:Math.round(VO[k]*100),id:'vol_'+k}),o=mk('output',{textContent:r.value});r.setAttribute('aria-label',n+' 크기');r.oninput=()=>{VO[k]=r.value/100;o.textContent=r.value;SBset()};p.append(mk('label',{className:'vol'},mk('span',{textContent:n}),r,o))};
