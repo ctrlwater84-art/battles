@@ -107,6 +107,23 @@ dialog .x{background:#16264a;color:#f3ecda;padding:10px 20px;margin-top:10px}
 #ico{justify-content:space-between;gap:0}#bar #ico>:is(button,a){flex:1 1 auto;min-width:35px;min-height:48px;padding:5px 0 4px;font-size:11px;letter-spacing:-.06em}
 .pop{left:8px!important;right:8px;width:auto;max-width:none;max-height:50vh}#bar .pop .seg button,#bar .sw{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#bar *{transition:none!important}}
+
+#flM{display:none}
+@media(max-width:1050px){body:has(#bar .pop:not([hidden])) #flip{visibility:hidden}
+body:has(#flip:not([style*="none"])) #cap{visibility:hidden}
+#flip{animation:none!important;pointer-events:auto!important;cursor:default}
+#flip.sel{cursor:pointer}#flip.sel #flM{display:block;float:right;min-height:36px;margin:-7px -8px 0 6px;padding:4px 10px;background:none;border:0;color:#1c1710;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+#flip.sel:not(.open) #flW div:not(:nth-child(3)),#flip.sel:not(.open) #flW small{display:none}
+body.sf #side,body:has(#flip:not([style*="none"])) #side{max-height:96px!important;overflow:hidden!important}
+body.sf #side>:not(#h):not(#score):not(#fold):not(h1),body.sf #side #h>:not(h1),body:has(#flip:not([style*="none"])) #side>:not(#h):not(#score):not(#fold):not(h1),body:has(#flip:not([style*="none"])) #side #h>:not(h1){display:none!important}body.sf #side h1,body:has(#flip:not([style*="none"])) #side h1{margin-bottom:0!important}body:has(#flip:not([style*="none"])) #fold{visibility:hidden}}
+@media(max-width:820px){#side::before{content:none!important}#flip{bottom:calc(var(--bh,180px) + 8px)!important;max-height:calc(100% - var(--bh,180px) - 86px);overflow:auto}
+#side #h{min-height:0!important;padding-right:0!important}#side h1{min-height:0!important;padding-right:0!important}
+#side>#score{position:static!important;float:right;width:auto!important;max-width:48%!important;margin:0 0 6px 12px!important;padding:0!important;border:0!important;border-image:none!important;box-shadow:none!important;background:none!important;transform:none!important}
+body:has(#flip:not([style*="none"])) #score>:not(#clock){display:none!important}}
+@media(max-width:820px) and (max-height:600px){#flip{padding:6px 10px 7px!important}#flip p{font-size:13px!important;line-height:1.4!important}#flS{margin:4px 0 2px!important}#flS i{font-size:14px!important;padding:2px 10px!important}#flS em{font-size:17px!important}}
+@media(min-width:821px) and (max-width:1050px){#side{width:290px!important;box-sizing:border-box}#side>#fold{display:block;float:right;min-height:36px;margin:-4px -6px 4px 8px;padding:4px 10px;border-radius:9px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#side h1{font-size:19px!important;min-height:0!important}#side #tx,#side p{font-size:15px!important}
+#flip{top:16px!important;bottom:auto!important;right:16px!important;left:auto!important;width:360px!important;max-height:calc(100% - var(--bh,140px) - 42px);overflow:auto}#score{max-height:calc(100% - var(--bh,140px) - 42px);box-sizing:border-box;overflow:auto}body:has(#flip:not([style*="none"])) #score{visibility:hidden}}
 </style>
 </head>
 <body>
@@ -642,6 +659,10 @@ let was='';function tick(){const t=drag??sim.t,i=stage(),x=toX(t);dot.style.left
 ec.hidden=!nxt||!(sim.over||sim.t>=END-1);const k=i+'|'+Math.floor(t);if(k!==was){was=k;chap.textContent=TEXT[i][0];chap.setAttribute('aria-label','단계 고르기, 지금 '+(i+1)+'단계 '+TEXT[i][0]);[...chapters.children].forEach((b,j)=>b.classList.toggle('on',j===i));seek.setAttribute('aria-valuenow',Math.round(t));seek.setAttribute('aria-valuetext',mmss(t)+', '+TEXT[i][0]);next.style.opacity=i===N-1?.35:1}
 for(const[b,l,n]of mark){b.classList.toggle('mod',l.map(x=>x.classList.contains('on')).join()!==first.get(b));const on=l.filter(x=>x.classList.contains('on')).map(x=>x.textContent).join(', ');b.title=n+(on?': '+on:'')}for(const x of[...sw,...bar.querySelectorAll('.seg button')])x.setAttribute('aria-pressed',x.classList.contains('on'))}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px')).observe(bar);setInterval(tick,100);tick()})();
+/*작은 화면*/(()=>{const Q=s=>document.querySelector(s),side=Q('#side'),score=Q('#score'),fold=Q('#fold'),row=Q('#row'),집=score.parentNode,뒤=score.nextSibling,좁=matchMedia('(max-width:820px)'),중=matchMedia('(min-width:821px) and (max-width:1050px)');
+const 놓기=()=>{if(좁.matches){score.setAttribute('aria-live','off');side.prepend(score)}else if(score.parentNode===side)집.insertBefore(score,뒤);if(중.matches)side.prepend(fold);else row.append(fold);if(!좁.matches&&!중.matches&&document.body.classList.contains('sf'))fold.click()};
+좁.addEventListener('change',놓기);중.addEventListener('change',놓기);놓기();
+const f=Q('#flip');if(f&&Q('#flW')?.tagName==='DIV'){const b=document.createElement('button');b.id='flM';b.type='button';const 맞춤=()=>{f.classList.toggle('sel',!!Q('#flW div'));const v=f.classList.contains('open');b.textContent=v?'줄이기':'더 보기';b.setAttribute('aria-expanded',v)};f.prepend(b);f.addEventListener('click',()=>{if(!f.classList.contains('sel')||innerWidth>1050)return;f.classList.toggle('open');맞춤()});new MutationObserver(맞춤).observe(Q('#flW'),{childList:true});맞춤()}})();
 </script>
 </body>
 </html>
