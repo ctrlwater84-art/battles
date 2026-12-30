@@ -1,0 +1,17 @@
+{
+  "name": "진풍경: 전시적 시점",
+  "short_name": "진풍경",
+  "description": "역사 속 전투를 움직이는 3D 화면으로 봅니다.",
+  "lang": "ko",
+  "id": "/battles/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10191c",
+  "theme_color": "#10191c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
