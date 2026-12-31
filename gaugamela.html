@@ -260,7 +260,7 @@ class Sim{
   place(u,dt){if(u.sf!==u.f){u.sf=u.f;u.sl=slots(u.n,u.f,u.kind,u.w)}const live=Math.round(u.n*u.str),c=Math.cos(u.a),s=Math.sin(u.a);
     for(let k=0;k<u.n;k++){const g=u.figs[k],q=u.sl[k],X=u.x+q[0]*c+q[1]*s,Z=u.z-q[0]*s+q[1]*c,rank=(k*37+u.i*11)%u.n;
       if(rank>=live){if(!g.down)g.down=1e-3;g.down=Math.min(1,g.down+dt*.8);g.age=(g.age||0)+dt;if(g.x===0&&g.z===0){g.x=X;g.z=Z}continue}
-      const dx=X-g.x,dz=Z-g.z,d=Math.hypot(dx,dz),v=Math.min(d,Math.max(14,u.v*1.3,d*2.2)*dt);if(d>1e-6){g.x+=dx/d*v;g.z+=dz/d*v}g.go=d>.8||u.mv;g.a=wrap(g.a+clamp(wrap(u.a-g.a),-4*dt,4*dt))}}
+      const dx=X-g.x,dz=Z-g.z,d=Math.hypot(dx,dz),v=Math.min(d,Math.min(Math.max(14,u.v*1.3,d*2.2),Math.max(u.v*1.3,/[cADs]/.test(u.kind)?60:26))*dt);if(d>1e-6){g.x+=dx/d*v;g.z+=dz/d*v}g.go=d>.8||u.mv;g.a=wrap(g.a+clamp(wrap(u.a-g.a),-4*dt,4*dt))}}
   step(dt){this.t=Math.min(END,this.t+dt);for(const u of this.units)this.pose(u);this.near();for(const u of this.units){this.turn(u,dt);this.place(u,dt);this.fire(u,dt)}if(this.t>=END)this.over=true}
   fire(u,dt){if(!u.on||this.t<50||u.str<.1)return;const horse=u.kind==='c'||u.kind==='s';u.re-=dt;if(u.re>0)return;u.re=.12+this.r()*.22;const live=u.figs.filter(g=>!g.down);if(!live.length)return;const g=live[this.r()*live.length|0];
     if(u.mv&&(horse||this.r()<.3))this.ev.push({k:'dust',x:g.x,z:g.z});
