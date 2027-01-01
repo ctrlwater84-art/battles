@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="1453년 콘스탄티노폴리스 포위전 연작의 첫 편 「언덕을 넘은 함대」. 쇠사슬과 대포, 네 척의 배, 언덕을 넘은 함대를 9단계로 보는 움직이는 화면. 술탄과 성안의 의사 바르바로의 눈으로도 볼 수 있습니다.">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="진풍경"><meta name="theme-color" content="#10191c">
-<title>콘스탄티노폴리스 1부 배우기: 1453년</title>
+<title>콘스탄티노폴리스: 1. 바다와 성벽 배우기: 1453년</title>
 <style>
 :root{--panel:#2a2119;--ink:#f3ecda;--gold:#e9b44c;--sky:#8fc1ff;--red:#ff9478;--line:rgba(243,236,218,.22)}
 *{box-sizing:border-box}
@@ -158,7 +158,7 @@ body.bf #bar #steps{gap:3px}body.bf #bar #steps button{height:14px;padding:0;fon
 <button id="play">멈추기</button>
 <span>빠르기</span><button data-s="1" class="on">1배</button><button data-s="2">2배</button><button data-s="4">4배</button>
 <span>누구의 눈</span><button data-e="" class="on">하늘</button><button data-e="s">술탄(오스만군)</button><button data-e="b">바르바로(성안의 의사)</button>
-<button id="hide">그 눈에서 못 본 움직임도 보기</button><button id="dust">화살 많이 보기</button><button id="view">위에서 보기</button><button id="snd">소리 켜기</button><button id="info">자료와 한계</button><a class="home" href="index.html" data-n="constantinople-fall.html" data-t="콘스탄티노폴리스 2부" data-k="콘스탄티노폴리스 연작 2편">나가기</a></div></div>
+<button id="hide">그 눈에서 못 본 움직임도 보기</button><button id="dust">화살 많이 보기</button><button id="view">위에서 보기</button><button id="snd">소리 켜기</button><button id="info">자료와 한계</button><a class="home" href="index.html" data-n="constantinople-fall.html" data-t="콘스탄티노폴리스: 2. 마지막 밤" data-k="콘스탄티노폴리스 연작 2편">나가기</a></div></div>
 <dialog id="dlg"><h2 class="serif" tabindex="-1" autofocus>이 전투를 볼 때 알아 둘 점</h2>
 <p>1453년 봄, 오스만 술탄 메흐메트 2세가 콘스탄티노폴리스(오늘의 이스탄불)를 에워쌌습니다. 이 화면은 두 편 가운데 첫 편이며, 4월 5일부터 28일까지를 봅니다. 기록을 따라 미리 정한 움직임이고, 계산으로 승패를 낸 것이 아닙니다.</p>
 <p><b>요점:</b> 정면이 막히자 술탄은 쇠사슬을 부수는 대신 배를 끌고 언덕을 넘었습니다. 배 자체보다, 수비군이 지켜야 할 성벽이 늘어난 것이 컸습니다.</p>
@@ -357,7 +357,7 @@ function atlas(){const A=document.createElement('canvas');A.width=2048;A.height=
  cell(26,()=>{gs(128,242,90);sh([[56,140],[56,240],[200,240],[200,140]],'#dba283');for(let k=0;k<3;k++)ln([[56,164+k*24],[200,164+k*24]],'#efe0c4',5);sh([[88,142],[88,104],[168,104],[168,142]],'#efe0c4');sh([[84,106],[88,52,128,48],[168,52,172,106]],'#b4bdc1');ln([[128,48],[128,20]],GOLD,7);ln([[116,30],[140,30]],GOLD,6);sh([[112,240],[112,196],[144,196],[144,240]],'#4a4440',3)});
  return A}
 // 나무·집·천막 [x,y,z,크기,그림,색 또는 0,보이는 때]
-function grove(l){const o=[],P=(x,z,s,c,k=0,t=-1)=>o.push([x,ground(x,z)-.8,z,s,c,k,t]),OK=[OT,[.90,.62,.25]];
+function grove(l){const o=[],P=(x,z,s,c,k=0,t=-1)=>{if(Math.abs(x)<474&&Math.abs(z)<430)o.push([x,ground(x,z)-.8,z,s,c,k,t])}/* 지도 테두리(490, 445) 밖에는 천막과 나무를 세우지 않는다 */,OK=[OT,[.90,.62,.25]];
  if(l){for(let i=0;i<9000&&o.length<250;i++){const x=(h2(i,1)-.5)*960,z=(h2(i,2)-.5)*870,[d,a]=near1(W1,x,z);if(d<-44&&Math.abs(a-MID)>-1&&h2(i,3)<.55&&!(Math.abs(a-MID)<62&&d>-300))P(x,z,17+h2(i,4)*7,9);else if(d<-50&&h2(i,3)<.2)P(x,z,17+h2(i,4)*9,7);else if(d>70&&Math.abs(a-MID)>265&&h2(i,3)<.35||d>400&&h2(i,3)<.6)P(x,z,17+h2(i,4)*11,7)}for(const[a,d]of[[-3.6,-4.6],[4.4,-5.2]])P(...A(a,d),44,26);for(let k=0;k<34;k++)P(...A((h2(k,21)-.5)*17,8.4+h2(k,22)*2.6),23+h2(k,23)*13,6,OK[k%3?0:1])}
  else{for(let i=0;i<9000&&o.length<250;i++){const x=(h2(i,1)-.5)*960,z=(h2(i,2)-.5)*870,e=elev(0,x,z);if(e<3)continue;if(inCity(x,z)){if(near1(CIT,x,z)[0]**2>190&&h2(i,3)<(x>60?.6:.17)&&Math.hypot(x-189,z-137)>26)P(x,z,11+h2(i,4)*4,h2(i,5)<.8?9:7)}else if(Math.hypot(x-145,z+32)>40&&h2(i,3)<.16&&!(x<-100&&x>-420&&z>-170&&z<230)&&!(x>-30&&x<370&&z<-70&&z>-215))P(x,z,12+h2(i,4)*7,7)}
   for(const[x,z]of[[134,-22],[150,-17],[158,-32],[136,-38],[152,-50],[161,-44]])P(x,z,13,9);P(189,137,38,21);P(40,92,24,26);P(-86,-20,20,26);P(-104,-108,20,9);
